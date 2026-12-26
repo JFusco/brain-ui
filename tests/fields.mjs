@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 export async function checkFields(page, open) {
   await open("modules-dropdown--closed", ".bui-dropdown");
   const trigger = page.locator(".bui-dropdown summary");
+  const panel = page.locator(".bui-dropdown > div");
+  assert(await panel.isHidden());
+  await trigger.focus();
+  await page.keyboard.press("Tab");
+  assert(!(await panel.evaluate((el) => el.contains(document.activeElement))));
   await trigger.focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("Tab");
@@ -16,6 +21,7 @@ export async function checkFields(page, open) {
       (i) => i === document.activeElement && !i.parentElement.open,
     ),
   );
+  assert(await panel.isHidden());
   await trigger.click();
   await page.getByRole("button", { name: "Last capture" }).click();
   await page.getByText("Sorted by last capture").waitFor();
@@ -57,8 +63,21 @@ export async function checkFields(page, open) {
   await page.locator(".bui-link").focus();
   await page.keyboard.press("Enter");
   await page.locator("#saved-projects:focus").waitFor();
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await open("primitives-loading--spinner", ".bui-spinner");
+  const spinner = page.locator(".bui-spinner");
+  assert.equal(
+    await spinner.evaluate((i) => getComputedStyle(i).animationName),
+    "spin",
+  );
+  await page.emulateMedia({ forcedColors: "active" });
+  assert.deepEqual(
+    await spinner.evaluate((i) => {
+      const css = getComputedStyle(i);
+      return [css.forcedColorAdjust, css.borderInlineEndColor, css.boxSizing];
+    }),
+    ["none", "rgba(0, 0, 0, 0)", "border-box"],
+  );
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
   assert.equal(
     await page
       .locator(".bui-spinner")

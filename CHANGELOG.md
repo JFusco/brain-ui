@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+Status labels respect `hidden`. The spinner keeps its open arc in forced colors.
+
 Use `bui-select-wrap` with `bui-select-face` and `bui-chevron` recipes.
 `--spacing-bui-chevron-inset` centers the icon in the reserved end space.
 
