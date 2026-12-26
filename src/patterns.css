@@ -35,7 +35,7 @@
     @apply bui-progress-style;
   }
   .bui-placeholder {
-    @apply block h-3 rounded-bui-control bg-bui-muted/25 motion-safe:animate-bui-pulse forced-colors:animate-none;
+    @apply block h-3 rounded-bui-control bg-bui-muted/25 motion-safe:animate-bui-pulse forced-colors:animate-none forced-colors:border forced-colors:border-solid forced-colors:border-bui-system-ink;
   }
   .bui-status {
     @apply inline-flex items-center gap-2 text-bui-label font-bui-label text-bui-muted;
@@ -76,24 +76,21 @@
       @apply transition-colors duration-200 ease-bui-action;
     }
     @variant forced-colors {
-      @apply appearance-auto opacity-100;
+      @apply appearance-auto disabled:opacity-100;
     }
   }
   .bui-switch::before {
-    @apply block size-5 rounded-full bg-bui-ink shadow-sm;
+    @apply block ms-0 size-5 rounded-full bg-bui-ink shadow-sm;
     /* Generate a decorative thumb without requiring label markup. */
     content: "";
     @variant motion-safe {
-      @apply transition duration-200 ease-bui-action;
+      @apply transition-all duration-200 ease-bui-action;
     }
     @variant forced-colors {
       @apply hidden;
     }
   }
   .bui-switch:checked::before {
-    @apply translate-x-5 bg-bui-action-ink;
-  }
-  .bui-switch:checked:is([dir="rtl"], [dir="rtl"] *)::before {
-    @apply -translate-x-5;
+    @apply ms-5 bg-bui-action-ink;
   }
 }

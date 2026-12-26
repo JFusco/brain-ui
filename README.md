@@ -77,7 +77,7 @@ class when mounting new content. Motion follows the device preference.
   <button class="bui-button" type="button">Cancel</button>
   <button class="bui-button" type="button" data-variant="primary">Save</button>
 </div>
-<div role="status" class="bui-enter">
+<div role="status">
   <span class="bui-status">Loading…</span>
   <span class="bui-progress"></span>
 </div>

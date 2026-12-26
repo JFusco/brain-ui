@@ -12,6 +12,11 @@ The new classes are `bui-actions`, `bui-segments`, `bui-indicator`,
 The `--bui-glide` timing and `--animate-bui-*` tokens control motion.
 The highlight and system ink tokens support forced colors.
 
+Hosts can apply `bui-actions-style`, `bui-indicator-style`,
+`bui-progress-style` and `bui-enter-style`. Use `data-align="end"` on
+action groups, `data-tone="good"` or `data-tone="warning"` on status
+labels and `aria-pressed` on segment buttons.
+
 ## 0.1.0
 
 Initial dark theme, shared input metrics, button states and offline source exports.

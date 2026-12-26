@@ -100,6 +100,10 @@ try {
   await open("primitives-loading--progress", ".bui-progress");
   assert.equal(await style(".bui-progress", "forcedColorAdjust"), "none");
   assert.equal(await style(".bui-progress", "animationName"), "none");
+  await open("primitives-switch--overview", ".bui-switch:disabled");
+  assert.equal(await style(".bui-switch:disabled", "opacity"), "1");
+  await open("primitives-loading--placeholder", ".bui-placeholder");
+  assert.equal(await style(".bui-placeholder", "borderTopWidth"), "1px");
   assert.deepEqual(failures, []);
   console.log(
     "PASS built Storybook, keyboard, hover, saving, cancel, compact, reduced motion and forced colors",

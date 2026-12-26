@@ -6,12 +6,14 @@ export async function checkSwitches(page, open) {
   const toggle = switches.nth(1);
   await toggle.focus();
   const travel = () =>
-    toggle.evaluate((input) => getComputedStyle(input, "::before").translate);
+    toggle.evaluate(
+      (input) => getComputedStyle(input, "::before").marginInlineStart,
+    );
   const initial = await travel();
   await page.keyboard.press("Space");
   assert(await toggle.isChecked());
   await toggle.evaluate(async (input) => {
-    getComputedStyle(input, "::before").translate;
+    getComputedStyle(input, "::before").marginInlineStart;
     const transitions = input.getAnimations({ subtree: true });
     if (!transitions.length) throw Error("No switch transition");
     await Promise.all(transitions.map((t) => t.finished));
@@ -62,9 +64,9 @@ export async function checkSwitches(page, open) {
   });
   assert.equal(
     parseFloat(
-      await input.evaluate((i) => getComputedStyle(i, "::before").translate),
+      await input.evaluate((i) => getComputedStyle(i, "::before").marginRight),
     ),
-    -parseFloat(
+    parseFloat(
       await input.evaluate((i) => getComputedStyle(i, "::before").width),
     ),
   );
