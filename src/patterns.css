@@ -1,0 +1,86 @@
+@theme {
+  --animate-bui-enter: bui-enter 210ms var(--ease-bui-action);
+  --animate-bui-progress: bui-progress 1.6s ease-out infinite;
+  --animate-bui-pulse: bui-pulse 1.5s ease-in-out infinite;
+  @keyframes bui-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes bui-progress {
+    from {
+      transform: scaleX(0);
+    }
+    70% {
+      opacity: 0.85;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+  @keyframes bui-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}
+@utility bui-enter {
+  @variant motion-safe {
+    @apply animate-bui-enter;
+  }
+}
+@utility bui-actions {
+  @apply flex flex-wrap items-center gap-bui-control-inset;
+}
+@utility bui-progress {
+  @apply block w-full h-0.5 bg-bui-accent origin-left;
+  @variant motion-safe {
+    @apply animate-bui-progress;
+  }
+  @variant forced-colors {
+    @apply bg-current animate-none;
+  }
+}
+@layer components {
+  .bui-enter {
+    @apply bui-enter;
+  }
+  .bui-actions {
+    @apply bui-actions;
+  }
+  .bui-actions[data-align="end"] {
+    @apply justify-end;
+  }
+  .bui-progress {
+    @apply bui-progress;
+  }
+  .bui-placeholder {
+    @apply block h-3 rounded-bui-control bg-bui-muted/25 motion-safe:animate-bui-pulse forced-colors:animate-none;
+  }
+  .bui-status {
+    @apply inline-flex items-center gap-2 text-bui-label font-bui-label text-bui-muted;
+  }
+  .bui-status[data-tone="good"] {
+    @apply text-bui-accent;
+  }
+  .bui-status[data-tone="warning"] {
+    @apply text-bui-warning;
+  }
+  .bui-switch {
+    @apply inline-flex flex-wrap gap-1 rounded-bui-action border border-solid border-bui-action-edge p-1;
+  }
+  .bui-switch .bui-button {
+    @apply bg-transparent border-transparent text-bui-muted hover:bg-bui-action-hover;
+  }
+  .bui-switch .bui-button[aria-pressed="true"] {
+    @apply bg-bui-selected text-bui-accent forced-colors:border-current;
+  }
+}

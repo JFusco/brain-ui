@@ -1,0 +1,89 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+const root = resolve("dist/storybook");
+const entries = JSON.parse(readFileSync(resolve(root, "index.json"))).entries;
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 375, height: 680 } });
+  const failures = [];
+  page.on("pageerror", (e) => failures.push(e.message));
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    const file = resolve(root, "." + url.pathname);
+    if (
+      url.origin !== "http://localhost:6006" ||
+      !file.startsWith(root + "/") ||
+      !existsSync(file)
+    )
+      return route.abort();
+    return route.fulfill({ path: file });
+  });
+  async function open(id, selector) {
+    assert.equal(entries[id]?.type, "story", id);
+    await page.goto(
+      "http://localhost:6006/iframe.html?id=" + id + "&viewMode=story",
+    );
+    await page.locator(selector).first().waitFor({ timeout: 10000 });
+    assert(
+      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+      id,
+    );
+  }
+  const style = (selector, key) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((node, k) => getComputedStyle(node)[k], key);
+  for (const state of [
+    "populated",
+    "empty",
+    "partial",
+    "loading",
+    "unavailable",
+    "recovery",
+  ])
+    assert(entries["pages-lessons--" + state]);
+  await open("motion-transitions--button-bar", ".bui-switch");
+  const save = page.getByRole("button", { name: "Save changes" });
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  await cancel.focus();
+  await page.keyboard.press("Tab");
+  assert(await save.evaluate((el) => el.matches(":focus-visible")));
+  const primary = '.bui-button[data-variant="primary"]';
+  const color = await style(primary, "backgroundColor");
+  await save.hover();
+  await save.evaluate(async (el) => {
+    getComputedStyle(el).backgroundColor;
+    await Promise.all(el.getAnimations().map((a) => a.finished));
+  });
+  assert.notEqual(await style(primary, "backgroundColor"), color);
+  await page.keyboard.press("Enter");
+  assert(await page.getByRole("button", { name: "Saving…" }).isDisabled());
+  assert.equal(await style(".bui-progress", "animationName"), "bui-progress");
+  await cancel.click();
+  await page.getByText("Changes cancelled").waitFor();
+  assert(await save.isEnabled());
+  await save.click();
+  await page.getByText("Changes saved").waitFor();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open("motion-transitions--loading-to-content", ".bui-progress");
+  assert.equal(await style(".bui-progress", "animationName"), "none");
+  assert.equal(await style(".bui-placeholder", "animationName"), "none");
+  await page.getByText("4 projects loaded").waitFor();
+  assert.equal(await style(".bui-enter", "animationName"), "none");
+  await page.emulateMedia({
+    forcedColors: "active",
+    reducedMotion: "no-preference",
+  });
+  await open("primitives-button--standard-disabled", "button:disabled");
+  assert.equal(await style("button", "opacity"), "1");
+  assert.deepEqual(failures, []);
+  console.log(
+    "PASS built Storybook, keyboard, hover, saving, cancel, compact, reduced motion and forced colors",
+  );
+} finally {
+  await browser.close();
+}

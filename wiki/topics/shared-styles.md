@@ -10,3 +10,9 @@ never need another checkout.
 content. [Vitest](../../vitest.config.js) checks the stories in Chromium and
 the CSS exports under both Vite and an offline compiler. These tools stay
 in development dependencies. Run the checks in the [guide](../../README.md).
+
+[Interaction patterns](../../src/patterns.css) and buttons share the same
+tokens. Composition stays in the examples so both hosts can supply their own
+state. The [motion examples](../../examples/Motion.stories.js) pair visual
+feedback with a text status. Use the browser suite to check keyboard use,
+reduced motion, forced colors and readability at compact widths.
