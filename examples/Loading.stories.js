@@ -1,3 +1,4 @@
+import { busy } from "./fields.js";
 import { message, loading, block } from "./controls.js";
 export default { title: "Primitives/Loading" };
 function preview(part) {
@@ -14,3 +15,4 @@ export const Placeholder = {
 export const Reading = {
   render: () => block("catalog", loading("Loading projects…")),
 };
+export const Spinner = { render: () => block("catalog", busy()) };

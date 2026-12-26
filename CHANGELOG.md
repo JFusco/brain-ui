@@ -2,6 +2,10 @@
 
 ## 0.2.0
 
+Add `bui-field`, `bui-text-action`, `bui-select`, `bui-dropdown`,
+`bui-disclosure`, `bui-link` and `bui-spinner`. The shared field color is
+`--color-bui-field`. Invalid selects use `aria-invalid`, disclosures use `open`.
+
 Add animated switches, a sliding selection indicator, action groups, status labels, pressed views, loading indicators and
 a reduced-motion-aware entrance. Storybook includes page and motion examples.
 The index imports patterns.css. Update all four source files together.

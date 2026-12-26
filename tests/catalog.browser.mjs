@@ -1,3 +1,4 @@
+import { checkFields } from "./fields.mjs";
 import { checkSwitches } from "./switches.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -56,6 +57,7 @@ try {
   ])
     assert(entries["pages-lessons--" + state]);
   await checkSwitches(page, open);
+  await checkFields(page, open);
   await open("motion-transitions--button-bar", ".bui-segments");
   assert.equal(await style(".bui-indicator", "borderTopWidth"), "1px");
   assert.equal(

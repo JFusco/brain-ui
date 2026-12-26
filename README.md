@@ -93,3 +93,11 @@ native. For segmented views, put one decorative `bui-indicator` inside the
 pressed button in a labelled `bui-segments` group. See
 [the example](examples/controls.js) for handling reversals, unequal widths
 and reduced motion. A host supplies its own interaction logic.
+
+Use `bui-select` on a labelled native select. Keep the operating system
+picker and describe invalid values with linked help text. Use `bui-link`
+on an anchor with a real destination. Apply `bui-disclosure` to details
+with a summary. Use `bui-dropdown` on details with a summary and a div of
+actions for a list of commands. The host restores focus on selection or
+Escape. See [the examples](examples/fields.js). Add `bui-spinner` as an
+aria-hidden decoration beside visible loading text in a persistent status.
