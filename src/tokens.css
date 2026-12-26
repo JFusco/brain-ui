@@ -1,0 +1,26 @@
+@theme static {
+  --color-canvas: #02050c;
+  --color-ink: #dbf5ff;
+  --color-muted: #a5bdcc;
+  --color-accent: #9deaca;
+  --color-warning: #ffd590;
+  --color-selected: #15364b;
+  --color-action: #152d3f;
+  --color-action-hover: #25485b;
+  --color-action-edge: #345060;
+  --color-action-ink: #063328;
+  --color-action-highlight: #a3ffdd;
+  --color-action-focus: #98e6ff;
+  --radius-control: 8px;
+  --radius-action: 9px;
+  --spacing-control-height: 38px;
+  --spacing-control-inset: 10px;
+  --spacing-control-end: 32px;
+  --spacing-control-icon: 18px;
+  --spacing-action-x: 13px;
+  --spacing-action-y: 9px;
+  --text-control: 14px;
+  --text-label: 13px;
+  --font-weight-label: 550;
+  --ease-action: cubic-bezier(0.16, 1, 0.3, 1);
+}
