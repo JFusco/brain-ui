@@ -1,6 +1,47 @@
 import assert from "node:assert/strict";
 export async function checkFields(page, open) {
-  await open("modules-dropdown--closed", ".bui-dropdown");
+  await open("modules-dropdown--ready", "select.bui-select");
+  const sort = page.getByRole("combobox", { name: "Sort projects" });
+  assert.equal(
+    await sort.evaluate(
+      (el) => el instanceof HTMLSelectElement && !el.multiple && el.size <= 1,
+    ),
+    true,
+  );
+  assert.deepEqual(await sort.locator("option").allTextContents(), [
+    "Name",
+    "Last capture",
+    "Saved lessons",
+  ]);
+  assert.equal(await sort.inputValue(), "Name");
+  await sort.focus();
+  await page.keyboard.press("l");
+  assert.equal(await sort.inputValue(), "Last capture");
+  await page.keyboard.press("Escape");
+  assert(await sort.evaluate((el) => document.activeElement === el));
+  await open("modules-dropdown--selected", "select.bui-select");
+  assert.equal(await sort.inputValue(), "Last capture");
+  await open("modules-dropdown--disabled", "select.bui-select");
+  assert(await sort.isDisabled());
+  await open("modules-project-controls--overview", "select.bui-select");
+  assert.equal(await page.getByRole("combobox").count(), 2);
+  assert.equal(await page.locator(".bui-dropdown, [role=listbox]").count(), 0);
+  await sort.selectOption("Saved lessons");
+  assert.equal(await sort.inputValue(), "Saved lessons");
+  assert.equal(
+    await page
+      .getByRole("combobox", { name: "Project", exact: true })
+      .inputValue(),
+    "Beacon",
+  );
+  // Preserve the published command disclosure CSS for existing consumers.
+  await page.evaluate(() => {
+    const commands = document.createElement("details");
+    commands.className = "bui-dropdown";
+    commands.innerHTML =
+      "<summary>Actions</summary><div><button>Refresh</button></div>";
+    document.body.append(commands);
+  });
   const trigger = page.locator(".bui-dropdown summary");
   const panel = page.locator(".bui-dropdown > div");
   const panelStyle = () =>
@@ -16,22 +57,8 @@ export async function checkFields(page, open) {
   await trigger.focus();
   await page.keyboard.press("Enter");
   assert.deepEqual(await panelStyle(), ["grid", "border-box"]);
-  await page.keyboard.press("Tab");
-  assert(
-    await page
-      .getByRole("button", { name: "Name", exact: true })
-      .evaluate((i) => i === document.activeElement),
-  );
-  await page.keyboard.press("Escape");
-  assert(
-    await trigger.evaluate(
-      (i) => i === document.activeElement && !i.parentElement.open,
-    ),
-  );
+  await trigger.press("Enter");
   assert(await panel.isHidden());
-  await trigger.click();
-  await page.getByRole("button", { name: "Last capture" }).click();
-  await page.getByText("Sorted by last capture").waitFor();
   await open("primitives-disclosure--collapsed", ".bui-disclosure");
   const summary = page.locator(".bui-disclosure summary");
   await summary.focus();
