@@ -12,6 +12,7 @@ test("offline consumers can use the controls without preflight or scanning", asy
     ":disabled",
     ":hover",
     "prefers-reduced-motion",
+    "forced-colors",
     "data-variant",
     "outline-color: var(--color-bui-action-focus)",
     "font-size: var(--text-bui-label)",

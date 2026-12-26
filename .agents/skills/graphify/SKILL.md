@@ -32,7 +32,7 @@ The [shared graph guide](https://docs.graphify.com/cookbooks/shared-team-graph)
 explains why background rebuilds leave pending changes. Here the checked
 workflow also publishes HTML, so do not stage local previews.
 
-Run `node --test tests/graphify.test.mjs` in each checkout to detect local
+Run `pnpm exec vitest run tests/graphify.test.mjs` in each checkout to detect local
 rebuild hooks. If found, review the marked Graphify blocks in the reported hook files
 and remove only those blocks. Preserve other hooks and the merge driver.
 The bundled uninstaller also removes the driver and its attribute.
