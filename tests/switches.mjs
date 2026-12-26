@@ -29,6 +29,8 @@ export async function checkSwitches(page, open) {
     const label = b.getBoundingClientRect().x;
     b.click();
     const [slide] = marker.getAnimations();
+    if (slide.effect.getTiming().duration !== 180)
+      throw Error("Incorrect glide timing");
     slide.pause();
     slide.currentTime = slide.effect.getTiming().duration / 4;
     const mid = marker.getBoundingClientRect().x;

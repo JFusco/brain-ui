@@ -96,6 +96,8 @@ function glide(marker, button) {
   )
     return;
   const css = getComputedStyle(marker);
+  // Production minification can express milliseconds in seconds.
+  const time = css.getPropertyValue("--bui-glide").trim();
   const animation = marker.animate(
     [
       {
@@ -104,7 +106,7 @@ function glide(marker, button) {
       { transform: "none" },
     ],
     {
-      duration: parseFloat(css.getPropertyValue("--bui-glide")),
+      duration: parseFloat(time) * (time.endsWith("ms") ? 1 : 1000),
       easing: css.getPropertyValue("--ease-bui-action").trim(),
     },
   );

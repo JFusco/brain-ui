@@ -4,7 +4,13 @@ export default {
   title: "Modules/Feedback",
   render: ({ state }) => {
     const content = block("catalog");
-    const retry = () => content.replaceChildren(feedback("loading"));
+    const retry = () => {
+      const status = content.querySelector('[role="status"]');
+      const loading = feedback("loading");
+      loading.removeAttribute("role");
+      status.replaceChildren(loading);
+      status.nextElementSibling?.remove();
+    };
     content.append(feedback(state, retry));
     return content;
   },

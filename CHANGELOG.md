@@ -9,7 +9,7 @@ The index imports patterns.css. Update all four source files together.
 The new classes are `bui-actions`, `bui-segments`, `bui-indicator`,
 `bui-switch`, `bui-status`, `bui-progress`, `bui-placeholder` and
 `bui-enter`. Switches support on, off, disabled and keyboard focus.
-The `--bui-glide` timing and `--animate-bui-*` tokens control motion.
+The host script’s `--bui-glide` timing and `--animate-bui-*` tokens control motion.
 The highlight and system ink tokens support forced colors.
 
 Hosts can apply `bui-actions-style`, `bui-indicator-style`,
