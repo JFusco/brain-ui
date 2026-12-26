@@ -22,5 +22,42 @@
   --text-bui-control: 14px;
   --text-bui-label: 13px;
   --font-weight-bui-label: 550;
+  --color-bui-highlight: Highlight;
+  --color-bui-system-ink: CanvasText;
+  --bui-glide: 180ms;
   --ease-bui-action: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@theme {
+  --animate-bui-enter: bui-enter 210ms var(--ease-bui-action);
+  --animate-bui-progress: bui-progress 1.6s ease-out infinite;
+  --animate-bui-pulse: bui-pulse 1.5s ease-in-out infinite;
+  @keyframes bui-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes bui-progress {
+    from {
+      transform: scaleX(0);
+    }
+    70% {
+      opacity: 0.85;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+  @keyframes bui-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
 }

@@ -23,24 +23,29 @@ export function message(text, tone) {
   return node;
 }
 export function group(name, children, switcher = false) {
-  const node = block(switcher ? "bui-switch" : "bui-actions", ...children);
+  const node = block(switcher ? "bui-segments" : "bui-actions", ...children);
   node.setAttribute("role", "group");
   node.setAttribute("aria-label", name);
   return node;
 }
 export function viewSwitch(labels, select = () => {}) {
+  const marker = document.createElement("span");
+  marker.className = "bui-indicator";
+  marker.setAttribute("aria-hidden", "true");
   const buttons = labels.map((label, index) => {
     const node = button(label, {
       click: () => {
         buttons.forEach((b) =>
           b.setAttribute("aria-pressed", String(b === node)),
         );
+        glide(marker, node);
         select(index);
       },
     });
     node.setAttribute("aria-pressed", String(!index));
     return node;
   });
+  buttons[0].append(marker);
   return group("Group by", buttons, true);
 }
 export function frame(title, category, description) {
@@ -72,4 +77,52 @@ export function actions(busy = false, save, reset) {
       click: save,
     }),
   ]);
+}
+
+// Measure the painted marker before interruption. The text never moves.
+function glide(marker, button) {
+  if (button.contains(marker)) return;
+  const from = marker.getBoundingClientRect();
+  marker.getAnimations().forEach((animation) => animation.cancel());
+  button.append(marker);
+  const to = marker.getBoundingClientRect();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (
+    document.hidden ||
+    reduced.matches ||
+    !from.width ||
+    !to.width ||
+    from.y !== to.y
+  )
+    return;
+  const css = getComputedStyle(marker);
+  const animation = marker.animate(
+    [
+      {
+        transform: `translateX(${from.x - to.x}px) scaleX(${from.width / to.width})`,
+      },
+      { transform: "none" },
+    ],
+    {
+      duration: parseFloat(css.getPropertyValue("--bui-glide")),
+      easing: css.getPropertyValue("--ease-bui-action").trim(),
+    },
+  );
+  const settle = () => animation.cancel();
+  reduced.addEventListener("change", settle);
+  animation.finished
+    .catch(() => {})
+    .finally(() => reduced.removeEventListener("change", settle));
+}
+export function toggle(label, checked = false, disabled = false) {
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.setAttribute("role", "switch");
+  input.className = "bui-switch";
+  input.checked = checked;
+  input.disabled = disabled;
+  const row = document.createElement("label");
+  row.className = "item";
+  row.append(label, input);
+  return row;
 }

@@ -1,3 +1,4 @@
+import { checkSwitches } from "./switches.mjs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -5,6 +6,14 @@ import { resolve } from "node:path";
 
 const root = resolve("dist/storybook");
 const entries = JSON.parse(readFileSync(resolve(root, "index.json"))).entries;
+assert.deepEqual(
+  [
+    ...new Set(
+      Object.values(entries).map((entry) => entry.title.split("/")[0]),
+    ),
+  ],
+  ["Styleguide", "Primitives", "Modules", "Pages", "Motion"],
+);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 375, height: 680 } });
@@ -46,7 +55,8 @@ try {
     "recovery",
   ])
     assert(entries["pages-lessons--" + state]);
-  await open("motion-transitions--button-bar", ".bui-switch");
+  await checkSwitches(page, open);
+  await open("motion-transitions--button-bar", ".bui-segments");
   const save = page.getByRole("button", { name: "Save changes" });
   const cancel = page.getByRole("button", { name: "Cancel" });
   await cancel.focus();
@@ -80,6 +90,12 @@ try {
   });
   await open("primitives-button--standard-disabled", "button:disabled");
   assert.equal(await style("button", "opacity"), "1");
+  await open("motion-transitions--button-bar", ".bui-indicator");
+  assert.equal(await style(".bui-indicator", "forcedColorAdjust"), "none");
+  assert.equal(await style(".bui-indicator", "borderTopWidth"), "2px");
+  await open("primitives-loading--progress", ".bui-progress");
+  assert.equal(await style(".bui-progress", "forcedColorAdjust"), "none");
+  assert.equal(await style(".bui-progress", "animationName"), "none");
   assert.deepEqual(failures, []);
   console.log(
     "PASS built Storybook, keyboard, hover, saving, cancel, compact, reduced motion and forced colors",

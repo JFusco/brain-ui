@@ -61,16 +61,21 @@ export const LoadingToContent = {
       "Motion   /   Transitions",
       "Loading gives way to a short fade. Replay to inspect the change.",
     );
-    const stage = block("stage");
+    const status = block("");
+    status.setAttribute("role", "status");
+    const content = block("");
+    const stage = block("stage", status, content);
     let timer;
     function replay() {
       clearTimeout(timer);
-      stage.replaceChildren(loading("Loading lessons…"));
+      const skeleton = loading("Loading lessons…");
+      skeleton.removeAttribute("role");
+      content.replaceChildren();
+      status.replaceChildren(skeleton);
       timer = setTimeout(() => {
         const list = lessons().querySelector("ul");
-        stage.replaceChildren(
-          block("bui-enter", message("4 projects loaded", "good"), list),
-        );
+        status.replaceChildren(message("4 projects loaded", "good"));
+        content.replaceChildren(block("bui-enter", list));
       }, 2000);
     }
     root.append(block("state", button("Replay", { click: replay })), stage);

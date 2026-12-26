@@ -69,7 +69,7 @@ feedback and a view switch. Pages shows the Lessons states with invented
 records. Motion lets you replay saving and loading without any data writes.
 
 Use native buttons in a labelled group. The host owns disabled and pressed
-states. Use a status message alongside decorative progress. Add the entry
+states. Update a persistent status region alongside decorative progress. Add the entry
 class when mounting new content. Motion follows the device preference.
 
 ```html
@@ -86,3 +86,10 @@ class when mounting new content. Motion follows the device preference.
 Run `pnpm test` for Vitest and axe. Run `pnpm run verify:ci` to also build
 and test the static Storybook in Chromium. The browser checks use the local
 build with intercepted requests. No listening server is required.
+
+Use a labelled native checkbox with `role="switch"` and `class="bui-switch"`
+for binary settings. Keep keyboard input, checked state and disabled state
+native. For segmented views, put one decorative `bui-indicator` inside the
+pressed button in a labelled `bui-segments` group. See
+[the example](examples/controls.js) for handling reversals, unequal widths
+and reduced motion. A host supplies its own interaction logic.

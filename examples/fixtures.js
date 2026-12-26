@@ -38,7 +38,9 @@ export function lessons(state = "ready") {
     "Review suggestions or revisit saved lessons.",
   );
   const panel = block("stage");
-  root.append(panel);
+  const live = block("announcement");
+  live.setAttribute("role", "status");
+  root.append(live, panel);
   function show(next) {
     const recover = () => {
       show("loading");
@@ -49,7 +51,15 @@ export function lessons(state = "ready") {
       }, 1000);
     };
     panel.replaceChildren();
-    if (next !== "ready") panel.append(feedback(next, recover));
+    if (next !== "ready") {
+      const notice = feedback(next, recover);
+      notice.removeAttribute("role");
+      panel.append(notice);
+    }
+    live.textContent =
+      next === "ready"
+        ? "4 projects loaded"
+        : panel.querySelector("h2,span")?.textContent;
     if (!["ready", "partial"].includes(next)) return;
     const list = document.createElement("ul");
     for (const [name, pending, saved] of rows) {

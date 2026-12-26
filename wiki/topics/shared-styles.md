@@ -16,3 +16,7 @@ tokens. Composition stays in the examples so both hosts can supply their own
 state. The [motion examples](../../examples/Motion.stories.js) pair visual
 feedback with a text status. Use the browser suite to check keyboard use,
 reduced motion, forced colors and readability at compact widths.
+
+A labelled native switch toggles a setting. A segmented group selects one
+view. The indicator follows the selected button without moving the labels.
+Keep the marker stationary across wrapped rows and with reduced motion.

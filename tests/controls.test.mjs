@@ -10,7 +10,9 @@ test("offline consumers can use the controls without preflight or scanning", asy
   for (const part of [
     ".bui-actions",
     ".bui-progress",
+    ".bui-segments",
     ".bui-switch",
+    ".bui-indicator",
     ".bui-enter",
     ".bui-placeholder",
     ".bui-status",

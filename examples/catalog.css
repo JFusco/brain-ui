@@ -84,3 +84,14 @@
     @apply mt-6 min-h-9;
   }
 }
+@layer components {
+  .catalog label.item {
+    @apply flex min-h-14 items-center justify-between gap-3;
+  }
+}
+
+@layer components {
+  .announcement {
+    @apply sr-only;
+  }
+}

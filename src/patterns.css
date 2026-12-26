@@ -1,66 +1,38 @@
-@theme {
-  --animate-bui-enter: bui-enter 210ms var(--ease-bui-action);
-  --animate-bui-progress: bui-progress 1.6s ease-out infinite;
-  --animate-bui-pulse: bui-pulse 1.5s ease-in-out infinite;
-  @keyframes bui-enter {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes bui-progress {
-    from {
-      transform: scaleX(0);
-    }
-    70% {
-      opacity: 0.85;
-    }
-    to {
-      transform: scaleX(1);
-      opacity: 0;
-    }
-  }
-  @keyframes bui-pulse {
-    0%,
-    100% {
-      opacity: 0.45;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-}
-@utility bui-enter {
+@utility bui-enter-style {
   @variant motion-safe {
     @apply animate-bui-enter;
   }
 }
-@utility bui-actions {
+@utility bui-actions-style {
   @apply flex flex-wrap items-center gap-bui-control-inset;
 }
-@utility bui-progress {
+@utility bui-progress-style {
   @apply block w-full h-0.5 bg-bui-accent origin-left;
   @variant motion-safe {
     @apply animate-bui-progress;
   }
   @variant forced-colors {
-    @apply bg-current animate-none;
+    @apply forced-color-adjust-none bg-bui-system-ink animate-none;
+  }
+}
+@utility bui-indicator-style {
+  @apply absolute inset-0 pointer-events-none origin-top-left -z-1 rounded-bui-control bg-bui-selected;
+  @variant forced-colors {
+    @apply border-2 border-solid border-bui-highlight forced-color-adjust-none;
   }
 }
 @layer components {
   .bui-enter {
-    @apply bui-enter;
+    @apply bui-enter-style;
   }
   .bui-actions {
-    @apply bui-actions;
+    @apply bui-actions-style;
   }
   .bui-actions[data-align="end"] {
     @apply justify-end;
   }
   .bui-progress {
-    @apply bui-progress;
+    @apply bui-progress-style;
   }
   .bui-placeholder {
     @apply block h-3 rounded-bui-control bg-bui-muted/25 motion-safe:animate-bui-pulse forced-colors:animate-none;
@@ -74,13 +46,51 @@
   .bui-status[data-tone="warning"] {
     @apply text-bui-warning;
   }
+  .bui-segments {
+    @apply isolate inline-flex flex-wrap gap-0.5 rounded-bui-action border border-solid border-bui-action-edge p-0.75;
+  }
+  .bui-segments .bui-button {
+    @apply relative border-0 bg-transparent text-bui-muted hover:text-bui-ink;
+  }
+  .bui-segments .bui-button[aria-pressed="false"]:hover {
+    @apply bg-bui-selected/38;
+  }
+  .bui-segments .bui-button[aria-pressed="true"] {
+    @apply text-bui-accent;
+  }
+  .bui-indicator {
+    @apply bui-indicator-style;
+  }
   .bui-switch {
-    @apply inline-flex flex-wrap gap-1 rounded-bui-action border border-solid border-bui-action-edge p-1;
+    @apply m-0 inline-flex box-border h-7 w-12 shrink-0 cursor-pointer appearance-none items-center rounded-full border-0 bg-bui-muted/65 p-1 align-middle;
+    @variant checked {
+      @apply bg-bui-accent;
+    }
+    @variant focus-visible {
+      @apply outline-2 outline-offset-2 outline-bui-action-focus;
+    }
+    @variant disabled {
+      @apply cursor-default opacity-45;
+    }
+    @variant motion-safe {
+      @apply transition-colors duration-200 ease-bui-action;
+    }
+    @variant forced-colors {
+      @apply appearance-auto opacity-100;
+    }
   }
-  .bui-switch .bui-button {
-    @apply bg-transparent border-transparent text-bui-muted hover:bg-bui-action-hover;
+  .bui-switch::before {
+    @apply block size-5 rounded-full bg-bui-ink shadow-sm;
+    /* Generate a decorative thumb without requiring label markup. */
+    content: "";
+    @variant motion-safe {
+      @apply transition duration-200 ease-bui-action;
+    }
+    @variant forced-colors {
+      @apply hidden;
+    }
   }
-  .bui-switch .bui-button[aria-pressed="true"] {
-    @apply bg-bui-selected text-bui-accent forced-colors:border-current;
+  .bui-switch:checked::before {
+    @apply translate-x-5 bg-bui-action-ink rtl:-translate-x-5;
   }
 }

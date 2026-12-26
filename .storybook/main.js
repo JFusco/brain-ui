@@ -8,7 +8,7 @@ export default {
         "Styleguide",
         ["Foundations"],
         "Primitives",
-        ["Button", "Status", "Loading"],
+        ["Button", "Switch", "Status", "Loading"],
         "Modules",
         ["Button bar", "View switch", "Feedback"],
         "Pages",
