@@ -1,5 +1,31 @@
 # Changes
 
+## 0.2.0
+
+Status labels respect `hidden`. The spinner keeps its open arc in forced colors.
+
+Use `bui-select-wrap` with `bui-select-face` and `bui-chevron` recipes.
+`--spacing-bui-chevron-inset` centers the icon in the reserved end space.
+
+Add `bui-field`, `bui-text-action`, `bui-select`, `bui-dropdown`,
+`bui-disclosure`, `bui-link` and `bui-spinner`. The shared field color is
+`--color-bui-field`. Invalid selects use `aria-invalid`, disclosures use `open`.
+
+Add animated switches, a sliding selection indicator, action groups, status labels, pressed views, loading indicators and
+a reduced-motion-aware entrance. Storybook includes page and motion examples.
+The index imports patterns.css. Update all four source files together.
+
+The new classes are `bui-actions`, `bui-segments`, `bui-indicator`,
+`bui-switch`, `bui-status`, `bui-progress`, `bui-placeholder` and
+`bui-enter`. Switches support on, off, disabled and keyboard focus.
+The host script’s `--bui-glide` timing and `--animate-bui-*` tokens control motion.
+The highlight and system ink tokens support forced colors.
+
+Hosts can apply `bui-actions-style`, `bui-indicator-style`,
+`bui-progress-style` and `bui-enter-style`. Use `data-align="end"` on
+action groups, `data-tone="good"` or `data-tone="warning"` on status
+labels and `aria-pressed` on segment buttons.
+
 ## 0.1.0
 
 Initial dark theme, shared input metrics, button states and offline source exports.

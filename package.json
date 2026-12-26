@@ -1,6 +1,6 @@
 {
   "name": "@jfusco/brain-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Source CSS for Brain and Project Memory",
   "type": "module",
@@ -15,7 +15,8 @@
   "exports": {
     ".": "./src/index.css",
     "./tokens.css": "./src/tokens.css",
-    "./button.css": "./src/button.css"
+    "./button.css": "./src/button.css",
+    "./patterns.css": "./src/patterns.css"
   },
   "scripts": {
     "prepare": "husky",
@@ -24,7 +25,7 @@
     "lint:commit": "commitlint",
     "lint:pr": "node scripts/validate_pr_body.cjs",
     "lint": "prettier --check src examples .storybook vitest.config.js scripts/*.mjs tests/*.mjs package.json",
-    "verify:code": "pnpm lint && pnpm build && pnpm test && pnpm run build:storybook",
+    "verify:code": "pnpm lint && pnpm build && pnpm test && pnpm run build:storybook && node tests/catalog.browser.mjs",
     "verify:ci": "pnpm run verify:code && node scripts/wiki/check.cjs",
     "verify:push": "pnpm run verify:ci",
     "storybook": "storybook dev --host 127.0.0.1 --no-open -p 6006",

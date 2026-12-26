@@ -8,6 +8,19 @@ test("offline consumers can use the controls without preflight or scanning", asy
   );
   assert.match(css, /\.bui-button\s*\{/);
   for (const part of [
+    ".bui-actions",
+    ".bui-progress",
+    ".bui-segments",
+    ".bui-switch",
+    ".bui-select",
+    ".bui-link",
+    ".bui-disclosure",
+    ".bui-dropdown",
+    ".bui-spinner",
+    ".bui-indicator",
+    ".bui-enter",
+    ".bui-placeholder",
+    ".bui-status",
     ":focus-visible",
     ":disabled",
     ":hover",
@@ -34,6 +47,7 @@ test("package exposes only tracked CSS entries", () => {
     ".",
     "./tokens.css",
     "./button.css",
+    "./patterns.css",
   ]);
   for (const path of Object.values(pkg.exports)) {
     assert.match(path, /^\.\/src\/[a-z]+\.css$/);

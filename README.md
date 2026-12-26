@@ -25,7 +25,7 @@ accessibility. Development tools stay outside the CSS exports.
 
 ## Consume
 
-Use an immutable reviewed release commit. Copy the three files under src/
+Use an immutable reviewed release commit. Copy all four CSS files under src/
 together into a versioned vendor directory and record the commit and each file's
 SHA-256 in the consumer. Verify those bytes in CI. Vendor updates belong to
 separate consumer PRs. Do not edit the copies or import a sibling checkout.
@@ -38,7 +38,7 @@ The npm manifest uses `private: true` to prevent accidental npm publication.
 
 For an app with a native reset, import Tailwind's theme and utilities separately
 and omit preflight. Keep the library before app overrides. The CSS-only exports
-are index.css, tokens.css and button.css. The index is the default export.
+are index.css, tokens.css, button.css and patterns.css. The index is the default export.
 Use the native disabled attribute and preserve the focus indicator.
 
 ```html
@@ -60,3 +60,49 @@ The Office handles eligible tickets and trusted dependency PRs. Pin Courier
 uses the standard preset through the central runner. Its isolated selector is
 `brain_ui_only`. Dependabot handles security updates. GitHub Actions requires
 the repository-scoped BOT_TOKEN for wiki and Graphify writers.
+
+## Storybook
+
+Start with Styleguide for colors and typography. Primitives covers buttons,
+status and loading. Modules composes the same controls into button bars,
+feedback and a view switch. Pages shows the Lessons states with invented
+records. Motion lets you replay saving and loading without any data writes.
+
+Use native buttons in a labelled group. The host owns disabled and pressed
+states. Update a persistent status region alongside decorative progress. Add the entry
+class when mounting new content. Motion follows the device preference.
+
+```html
+<div class="bui-actions" role="group" aria-label="Changes">
+  <button class="bui-button" type="button">Cancel</button>
+  <button class="bui-button" type="button" data-variant="primary">Save</button>
+</div>
+<div role="status">
+  <span class="bui-status">Loading…</span>
+  <span class="bui-progress"></span>
+</div>
+```
+
+Run `pnpm test` for Vitest and axe. Run `pnpm run verify:ci` to also build
+and test the static Storybook in Chromium. The browser checks use the local
+build with intercepted requests. No listening server is required.
+
+Use a labelled native checkbox with `role="switch"` and `class="bui-switch"`
+for binary settings. Keep keyboard input, checked state and disabled state
+native. For segmented views, put one decorative `bui-indicator` inside the
+pressed button in a labelled `bui-segments` group. See
+[the example](examples/controls.js) for handling reversals, unequal widths
+and reduced motion. A host supplies its own interaction logic.
+
+Use `bui-select` on a labelled native select. Keep the operating system
+picker and describe invalid values with linked help text. Use `bui-link`
+on an anchor with a real destination. Apply `bui-disclosure` to details
+with a summary. Use `bui-dropdown` on details with a summary and a div of
+actions for a list of commands. The host restores focus on selection or
+Escape. See [the examples](examples/fields.js). Add `bui-spinner` as an
+aria-hidden decoration beside visible loading text in a persistent status.
+
+Wrap a select and a decorative SVG sibling in `bui-select-wrap` to use
+the shared chevron. The icon sits midway through the reserved end space
+in either direction. Keep the SVG aria-hidden. In forced colors the
+browser draws its native arrow. Unwrapped selects retain the native arrow.

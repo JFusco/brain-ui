@@ -1,8 +1,9 @@
+import { button } from "./controls.js";
 import { expect, userEvent, within } from "storybook/test";
 import page from "./index.html?raw";
 
 export default {
-  title: "Controls/Button",
+  title: "Primitives/Button",
   argTypes: {
     variant: { control: "radio", options: ["standard", "primary"] },
     disabled: { control: "boolean" },
@@ -10,15 +11,7 @@ export default {
   },
   args: { variant: "standard", disabled: false, label: "View details" },
   parameters: { layout: "centered" },
-  render: ({ variant, disabled, label }) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "bui-button";
-    if (variant === "primary") button.dataset.variant = "primary";
-    button.disabled = disabled;
-    button.textContent = label;
-    return button;
-  },
+  render: ({ label, ...options }) => button(label, options),
 };
 export const Overview = {
   parameters: { layout: "fullscreen", controls: { disable: true } },

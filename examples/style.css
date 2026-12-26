@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "../src/index.css";
+@import "./catalog.css";
 @layer components {
   body {
     @apply bg-bui-canvas text-bui-ink font-sans antialiased;
