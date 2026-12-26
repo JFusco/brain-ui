@@ -2,7 +2,8 @@ import { block } from "./controls.js";
 import { dropdown } from "./fields.js";
 export default {
   title: "Modules/Dropdown",
-  render: ({ open }) => block("catalog", dropdown(open)),
+  render: ({ state }) => block("catalog", dropdown(state)),
 };
-export const Closed = {};
-export const Open = { args: { open: true } };
+export const Ready = {};
+export const Selected = { args: { state: "selected" } };
+export const Disabled = { args: { state: "disabled" } };

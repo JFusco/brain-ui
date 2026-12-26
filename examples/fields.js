@@ -1,17 +1,10 @@
-import { block, button, frame, message } from "./controls.js";
+import { block, frame, message } from "./controls.js";
 
-export function selectField(state = "ready") {
+function nativeSelect(title) {
   const label = document.createElement("label");
   label.className = "stack";
   const select = document.createElement("select");
   select.className = "bui-select";
-  const busy = state === "loading";
-  select.disabled = busy || state === "disabled";
-  select.add(new Option(busy ? "Loading projects…" : "Choose a project", ""));
-  if (!busy)
-    for (const name of ["Atlas", "Beacon", "Field Notes"])
-      select.add(new Option(name, name));
-  if (state === "selected") select.value = "Beacon";
   const face = document.createElement("span");
   face.className = "bui-select-wrap";
   face.append(select);
@@ -19,7 +12,19 @@ export function selectField(state = "ready") {
     "beforeend",
     '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m7 10 5 5 5-5"/></svg>',
   );
-  label.append("Project", face);
+  label.append(title, face);
+  return { label, select };
+}
+
+export function selectField(state = "ready") {
+  const { label, select } = nativeSelect("Project");
+  const busy = state === "loading";
+  select.disabled = busy || state === "disabled";
+  select.add(new Option(busy ? "Loading projects…" : "Choose a project", ""));
+  if (!busy)
+    for (const name of ["Atlas", "Beacon", "Field Notes"])
+      select.add(new Option(name, name));
+  if (state === "selected") select.value = "Beacon";
   const result = block("stack", label);
   if (state === "invalid") {
     const hint = message("Choose a project to continue.", "warning");
@@ -52,39 +57,13 @@ export function disclosure(open = false) {
   el.append(body);
   return el;
 }
-export function dropdown(open = false) {
-  const el = details("Sort projects", "bui-dropdown", open);
-  const trigger = el.firstElementChild;
-  trigger.insertAdjacentHTML(
-    "beforeend",
-    '<svg aria-hidden="true" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="2" d="m3 6 5 5 5-5"/></svg>',
-  );
-  const status = message("Sorted by name");
-  status.setAttribute("role", "status");
-  const close = () => {
-    el.open = false;
-    trigger.focus();
-  };
-  el.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && el.open) {
-      event.preventDefault();
-      close();
-    }
-  });
-  el.addEventListener("focusout", (event) => {
-    if (event.relatedTarget && !el.contains(event.relatedTarget))
-      el.open = false;
-  });
-  const options = ["Name", "Last capture", "Saved lessons"].map((label) =>
-    button(label, {
-      click() {
-        status.textContent = "Sorted by " + label.toLowerCase();
-        close();
-      },
-    }),
-  );
-  el.append(block("", ...options));
-  return block("stack", el, status);
+export function dropdown(state = "ready") {
+  const { label, select } = nativeSelect("Sort projects");
+  for (const option of ["Name", "Last capture", "Saved lessons"])
+    select.add(new Option(option, option));
+  if (state === "selected") select.value = "Last capture";
+  select.disabled = state === "disabled";
+  return label;
 }
 export function link() {
   const a = document.createElement("a");
@@ -117,7 +96,7 @@ export function showcase() {
     disclosure(true),
     link(),
     busy(),
-    dropdown(true),
+    dropdown(),
   );
   content.append(controls);
   return content;
