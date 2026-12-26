@@ -3,12 +3,19 @@ export async function checkFields(page, open) {
   await open("modules-dropdown--closed", ".bui-dropdown");
   const trigger = page.locator(".bui-dropdown summary");
   const panel = page.locator(".bui-dropdown > div");
+  const panelStyle = () =>
+    panel.evaluate((el) => {
+      const css = getComputedStyle(el);
+      return [css.display, css.boxSizing];
+    });
+  assert.equal((await panelStyle())[0], "none");
   assert(await panel.isHidden());
   await trigger.focus();
   await page.keyboard.press("Tab");
   assert(!(await panel.evaluate((el) => el.contains(document.activeElement))));
   await trigger.focus();
   await page.keyboard.press("Enter");
+  assert.deepEqual(await panelStyle(), ["grid", "border-box"]);
   await page.keyboard.press("Tab");
   assert(
     await page
@@ -63,6 +70,10 @@ export async function checkFields(page, open) {
   await page.locator(".bui-link").focus();
   await page.keyboard.press("Enter");
   await page.locator("#saved-projects:focus").waitFor();
+  await page.emulateMedia({
+    reducedMotion: "no-preference",
+    forcedColors: "none",
+  });
   await open("primitives-loading--spinner", ".bui-spinner");
   const spinner = page.locator(".bui-spinner");
   assert.equal(
