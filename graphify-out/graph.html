@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>graphify - graphify-out/graph.html</title>
+<script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"
+        integrity="sha384-Ux6phic9PEHJ38YtrijhkzyJ8yQlH8i/+buBR8s3mAZOJrP1gwyvAcIYl3GWtpX1"
+        crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #0f0f1a; --panel: #1a1a2e; --border: #2a2a4e; --input-border: #3a3a5e;
+    --text: #e0e0e0; --text-2: #aaa; --text-3: #ccc; --muted: #555; --count: #666;
+    --neighbor-border: #333; --node-label: #ffffff;
+  }
+  [data-theme="light"] {
+    --bg: #ffffff; --panel: #f8f9fa; --border: #d9dee5; --input-border: #c3cad4;
+    --text: #222222; --text-2: #666666; --text-3: #333333; --muted: #888888; --count: #777777;
+    --neighbor-border: #ccc; --node-label: #222222;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; display: flex; height: 100vh; overflow: hidden; }
+  #graph { flex: 1; }
+  #sidebar { width: 280px; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  #search-wrap { padding: 12px; border-bottom: 1px solid var(--border); }
+  #search { width: 100%; background: var(--bg); border: 1px solid var(--input-border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 13px; outline: none; }
+  #search:focus { border-color: #4E79A7; }
+  #search-results { max-height: 140px; overflow-y: auto; padding: 4px 12px; border-bottom: 1px solid var(--border); display: none; }
+  .search-item { padding: 4px 6px; cursor: pointer; border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-item:hover { background: var(--border); }
+  #info-panel { padding: 14px; border-bottom: 1px solid var(--border); min-height: 140px; }
+  #info-panel h3 { font-size: 13px; color: var(--text-2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  #info-content { font-size: 13px; color: var(--text-3); line-height: 1.6; }
+  #info-content .field { margin-bottom: 5px; }
+  #info-content .field b { color: var(--text); }
+  #info-content .empty { color: var(--muted); font-style: italic; }
+  .neighbor-link { display: block; padding: 2px 6px; margin: 2px 0; border-radius: 3px; cursor: pointer; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid var(--neighbor-border); }
+  .neighbor-link:hover { background: var(--border); }
+  #neighbors-list { max-height: 160px; overflow-y: auto; margin-top: 4px; }
+  #legend-wrap { flex: 1; overflow-y: auto; padding: 12px; }
+  #legend-wrap h3 { font-size: 13px; color: var(--text-2); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .legend-item { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; border-radius: 4px; font-size: 12px; }
+  .legend-item:hover { background: var(--border); padding-left: 4px; }
+  .legend-item.dimmed { opacity: 0.35; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .legend-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .legend-count { color: var(--count); font-size: 11px; }
+  #stats { padding: 10px 14px; border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+  #legend-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 4px 0; }
+  #legend-controls label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; color: var(--text-2); user-select: none; }
+  #legend-controls label:hover { color: var(--text); }
+  .legend-cb, #select-all-cb { appearance: none; -webkit-appearance: none; width: 14px; height: 14px; border: 1.5px solid var(--input-border); border-radius: 3px; background: var(--bg); cursor: pointer; position: relative; flex-shrink: 0; }
+  .legend-cb:checked, #select-all-cb:checked { background: #4E79A7; border-color: #4E79A7; }
+  .legend-cb:checked::after, #select-all-cb:checked::after { content: ''; position: absolute; left: 3.5px; top: 1px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  #select-all-cb:indeterminate { background: #4E79A7; border-color: #4E79A7; }
+  #select-all-cb:indeterminate::after { content: ''; position: absolute; left: 2px; top: 5px; width: 8px; height: 2px; background: #fff; border: none; transform: none; }
+  #theme-wrap { display: flex; gap: 4px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  #theme-wrap button { flex: 1; background: var(--bg); color: var(--text-2); border: 1px solid var(--input-border); border-radius: 4px; padding: 3px 0; font-size: 11px; cursor: pointer; }
+  #theme-wrap button:hover { color: var(--text); }
+  #theme-wrap button[aria-pressed="true"] { background: #4E79A7; border-color: #4E79A7; color: #fff; }
+
+  #legend button { width: 100%; color: var(--text); background: transparent; border: 0; text-align: left; padding-inline: 6px; }
+  #legend button:hover, #legend button[aria-pressed="true"] { background: var(--border); }
+  #legend-controls { color: var(--text-2); font-size: 12px; }
+</style>
+<script id="graphify-theme-init">
+// Apply the saved theme before first paint (#3894). No saved choice keeps the
+// historical dark look; "system" follows prefers-color-scheme.
+(function () {
+  var pref = null;
+  try { pref = localStorage.getItem('graphify-theme'); } catch (e) {}
+  var t = pref === 'light' ? 'light'
+    : pref === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light'
+    : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+</head>
+<body>
+<div id="graph"></div>
+<div id="sidebar">
+  <div id="theme-wrap" role="group" aria-label="Theme">
+    <button type="button" data-theme-choice="light">Light</button>
+    <button type="button" data-theme-choice="dark">Dark</button>
+    <button type="button" data-theme-choice="system">System</button>
+  </div>
+  <div id="search-wrap">
+    <input id="search" type="text" placeholder="Search nodes..." autocomplete="off">
+    <div id="search-results"></div>
+  </div>
+  <div id="info-panel">
+    <h3>Node Info</h3>
+    <div id="info-content"><span class="empty">Click a node to inspect it</span></div>
+  </div>
+  <div id="legend-wrap">
+    <h3>Communities</h3>
+    <div id="legend-controls">
+      
+    </div>
+    <div id="legend"></div>
+  </div>
+  <div id="stats">65 nodes &middot; 109 edges &middot; 6 communities</div>
+</div>
+<script>
+const RAW_NODES = [{"id":"scripts_graphify_map_files_changedpaths","label":"changedPaths()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":19,"font":{"size":12,"color":"#ffffff"},"title":"changedPaths()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/map-files.cjs","file_type":"code","degree":6},{"id":"scripts_graphify_map_files_ismapinput","label":"isMapInput()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":17.5,"font":{"size":12,"color":"#ffffff"},"title":"isMapInput()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/map-files.cjs","file_type":"code","degree":5},{"id":"scripts_graphify_map_files_maponly","label":"mapOnly()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":20.5,"font":{"size":12,"color":"#ffffff"},"title":"mapOnly()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/map-files.cjs","file_type":"code","degree":7},{"id":"scripts_graphify_refresh_mappedcommit","label":"mappedCommit()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"mappedCommit()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":2},{"id":"scripts_graphify_refresh_pr_isrefreshpr","label":"isRefreshPR()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"isRefreshPR()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh-pr.cjs","file_type":"code","degree":2},{"id":"scripts_graphify_refresh_rebuildmap","label":"rebuildMap()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"rebuildMap()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":2},{"id":"scripts_graphify_refresh_refresh","label":"refresh()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":20.5,"font":{"size":12,"color":"#ffffff"},"title":"refresh()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":7},{"id":"scripts_graphify_refresh_refreshneeded","label":"refreshNeeded()","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":16,"font":{"size":12,"color":"#ffffff"},"title":"refreshNeeded()","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":4},{"id":"scripts_graphify_publish_refresh_gh","label":"gh()","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"gh()","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_publish_refresh_git","label":"git()","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"git()","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":2},{"id":"scripts_graphify_publish_refresh_publish","label":"publish()","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":17.5,"font":{"size":12,"color":"#ffffff"},"title":"publish()","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":5},{"id":"scripts_graphify_publish_refresh_verifybase","label":"verifyBase()","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":16,"font":{"size":12,"color":"#ffffff"},"title":"verifyBase()","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":4},{"id":"scripts_graphify_read_refresh_pr_readrefreshpr","label":"readRefreshPR()","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"readRefreshPR()","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/read-refresh-pr.cjs","file_type":"code","degree":3},{"id":"scripts_graphify_refresh_checks_mergecheckstate","label":"mergeCheckState()","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"mergeCheckState()","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/refresh-checks.cjs","file_type":"code","degree":3},{"id":"scripts_validate_pr_body_main","label":"main()","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"main()","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":2},{"id":"scripts_validate_pr_body_readabletext","label":"readableText()","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"readableText()","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":3},{"id":"scripts_validate_pr_body_sections","label":"sections()","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"sections()","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":2},{"id":"scripts_validate_pr_body_validatepullrequestbody","label":"validatePullRequestBody()","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":17.5,"font":{"size":12,"color":"#ffffff"},"title":"validatePullRequestBody()","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":5},{"id":"scripts_validate_pr_body_withoutcomments","label":"withoutComments()","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"withoutComments()","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":3},{"id":"scripts_validate_wiki_pr_body_hascanonicalwikibody","label":"hasCanonicalWikiBody()","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"hasCanonicalWikiBody()","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":2},{"id":"scripts_validate_wiki_pr_body_listchangedpaths","label":"listChangedPaths()","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"listChangedPaths()","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_validate_wiki_pr_body_matchesmaintenancebody","label":"matchesMaintenanceBody()","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"matchesMaintenanceBody()","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":2},{"id":"scripts_graphify_detail_html_detailhtml","label":"detailHtml()","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"detailHtml()","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-html.cjs","file_type":"code","degree":3},{"id":"scripts_graphify_detail_html_replaceonce","label":"replaceOnce()","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"replaceOnce()","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-html.cjs","file_type":"code","degree":2},{"id":"scripts_graphify_detail_html_writedetailhtml","label":"writeDetailHtml()","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":16,"font":{"size":12,"color":"#ffffff"},"title":"writeDetailHtml()","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-html.cjs","file_type":"code","degree":4},{"id":"scripts_graphify_detail_index_createdetailindex","label":"createDetailIndex()","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"createDetailIndex()","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-index.cjs","file_type":"code","degree":3},{"id":"scripts_graphify_detail_index_createdetailindex_view","label":"view()","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"view()","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-index.cjs","file_type":"code","degree":1},{"id":"scripts_build_render","label":"render()","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"render()","community":5,"community_name":"Tailwind CSS build","source_file":"scripts/build.mjs","file_type":"code","degree":1},{"id":"scripts_graphify_map_files","label":"map-files.cjs","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":23.5,"font":{"size":12,"color":"#ffffff"},"title":"map-files.cjs","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/map-files.cjs","file_type":"code","degree":9},{"id":"scripts_graphify_map_files_execfilesync","label":"{ execFileSync }","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ execFileSync }","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/map-files.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_map_files_files","label":"files","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"files","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/map-files.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_refresh","label":"refresh.cjs","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":31,"font":{"size":12,"color":"#ffffff"},"title":"refresh.cjs","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":14},{"id":"scripts_graphify_refresh_appendfilesync_readfilesync","label":"{ appendFileSync, readFileSync }","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ appendFileSync, readFileSync }","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_refresh_execfilesync","label":"{ execFileSync }","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ execFileSync }","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_refresh_pr","label":"refresh-pr.cjs","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":20.5,"font":{"size":12,"color":"#ffffff"},"title":"refresh-pr.cjs","community":0,"community_name":"Map freshness and scope","source_file":"scripts/graphify/refresh-pr.cjs","file_type":"code","degree":7},{"id":"scripts_graphify_publish_refresh","label":"publish-refresh.cjs","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":40,"font":{"size":12,"color":"#ffffff"},"title":"publish-refresh.cjs","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":20},{"id":"scripts_graphify_publish_refresh_execfilesync","label":"{ execFileSync }","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ execFileSync }","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_publish_refresh_settimeout_delay","label":"{ setTimeout: delay }","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ setTimeout: delay }","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/publish-refresh.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_read_refresh_pr","label":"read-refresh-pr.cjs","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":19,"font":{"size":12,"color":"#ffffff"},"title":"read-refresh-pr.cjs","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/read-refresh-pr.cjs","file_type":"code","degree":6},{"id":"scripts_graphify_refresh_checks","label":"refresh-checks.cjs","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":14.5,"font":{"size":12,"color":"#ffffff"},"title":"refresh-checks.cjs","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/refresh-checks.cjs","file_type":"code","degree":3},{"id":"scripts_graphify_refresh_checks_required","label":"required","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"required","community":1,"community_name":"Map publication and checks","source_file":"scripts/graphify/refresh-checks.cjs","file_type":"code","degree":1},{"id":"scripts_validate_pr_body","label":"validate_pr_body.cjs","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":23.5,"font":{"size":12,"color":"#ffffff"},"title":"validate_pr_body.cjs","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":9},{"id":"scripts_validate_pr_body_fs","label":"fs","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"fs","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_validate_pr_body_required_checks","label":"REQUIRED_CHECKS","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"REQUIRED_CHECKS","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_validate_pr_body_required_sections","label":"REQUIRED_SECTIONS","color":{"background":"#E15759","border":"#E15759","highlight":{"background":"#ffffff","border":"#E15759"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"REQUIRED_SECTIONS","community":2,"community_name":"Pull request validation","source_file":"scripts/validate_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_validate_wiki_pr_body","label":"validate_wiki_pr_body.cjs","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":25,"font":{"size":12,"color":"#ffffff"},"title":"validate_wiki_pr_body.cjs","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":10},{"id":"scripts_validate_wiki_pr_body_execfilesync","label":"{ execFileSync }","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ execFileSync }","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_validate_wiki_pr_body_maintenancebodies","label":"maintenanceBodies","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"maintenanceBodies","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_validate_wiki_pr_body_readfilesync","label":"{ readFileSync }","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ readFileSync }","community":3,"community_name":"Wiki synchronization policy","source_file":"scripts/validate_wiki_pr_body.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_detail_html","label":"detail-html.cjs","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":22,"font":{"size":12,"color":"#ffffff"},"title":"detail-html.cjs","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-html.cjs","file_type":"code","degree":8},{"id":"scripts_graphify_detail_html_readfilesync_writefilesync","label":"{ readFileSync, writeFileSync }","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"{ readFileSync, writeFileSync }","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-html.cjs","file_type":"code","degree":1},{"id":"scripts_graphify_detail_index","label":"detail-index.cjs","color":{"background":"#59A14F","border":"#59A14F","highlight":{"background":"#ffffff","border":"#59A14F"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"detail-index.cjs","community":4,"community_name":"Interactive code map","source_file":"scripts/graphify/detail-index.cjs","file_type":"code","degree":2},{"id":"scripts_build","label":"build.mjs","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":19,"font":{"size":12,"color":"#ffffff"},"title":"build.mjs","community":5,"community_name":"Tailwind CSS build","source_file":"scripts/build.mjs","file_type":"code","degree":6},{"id":"scripts_build_root","label":"root","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"root","community":5,"community_name":"Tailwind CSS build","source_file":"scripts/build.mjs","file_type":"code","degree":1},{"id":"ref_node_child_process","label":"ref_node_child_process","color":{"background":"#4E79A7","border":"#4E79A7","highlight":{"background":"#ffffff","border":"#4E79A7"}},"size":16,"font":{"size":12,"color":"#ffffff"},"title":"ref_node_child_process","community":0,"community_name":"Map freshness and scope","source_file":"","file_type":"concept","degree":4},{"id":"ref_node_timers","label":"ref_node_timers","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"ref_node_timers","community":1,"community_name":"Map publication and checks","source_file":"","file_type":"concept","degree":1},{"id":"scripts_graphify_refresh_pr_body","label":"scripts_graphify_refresh_pr_body","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"scripts_graphify_refresh_pr_body","community":1,"community_name":"Map publication and checks","source_file":"","file_type":"concept","degree":2},{"id":"scripts_graphify_refresh_pr_branch","label":"scripts_graphify_refresh_pr_branch","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"scripts_graphify_refresh_pr_branch","community":1,"community_name":"Map publication and checks","source_file":"","file_type":"concept","degree":2},{"id":"scripts_graphify_refresh_pr_title","label":"scripts_graphify_refresh_pr_title","color":{"background":"#F28E2B","border":"#F28E2B","highlight":{"background":"#ffffff","border":"#F28E2B"}},"size":13,"font":{"size":0,"color":"#ffffff"},"title":"scripts_graphify_refresh_pr_title","community":1,"community_name":"Map publication and checks","source_file":"","file_type":"concept","degree":2},{"id":"scripts_wiki_merge_wiki_sync","label":"scripts_wiki_merge_wiki_sync","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"scripts_wiki_merge_wiki_sync","community":3,"community_name":"Wiki synchronization policy","source_file":"","file_type":"concept","degree":1},{"id":"users_joe_fusco_projects_brain_ui_scripts_wiki_merge_wiki_sync_wikifiles","label":"users_joe_fusco_projects_brain_ui_scripts_wiki_merge_wiki_sync_wikifiles","color":{"background":"#76B7B2","border":"#76B7B2","highlight":{"background":"#ffffff","border":"#76B7B2"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"users_joe_fusco_projects_brain_ui_scripts_wiki_merge_wiki_sync_wikifiles","community":3,"community_name":"Wiki synchronization policy","source_file":"","file_type":"concept","degree":1},{"id":"ref_node_fs","label":"ref_node_fs","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":19,"font":{"size":12,"color":"#ffffff"},"title":"ref_node_fs","community":5,"community_name":"Tailwind CSS build","source_file":"","file_type":"concept","degree":6},{"id":"ref_node_path","label":"ref_node_path","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"ref_node_path","community":5,"community_name":"Tailwind CSS build","source_file":"","file_type":"concept","degree":1},{"id":"ref_node_url","label":"ref_node_url","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"ref_node_url","community":5,"community_name":"Tailwind CSS build","source_file":"","file_type":"concept","degree":1},{"id":"ref_tailwindcss","label":"ref_tailwindcss","color":{"background":"#EDC948","border":"#EDC948","highlight":{"background":"#ffffff","border":"#EDC948"}},"size":11.5,"font":{"size":0,"color":"#ffffff"},"title":"ref_tailwindcss","community":5,"community_name":"Tailwind CSS build","source_file":"","file_type":"concept","degree":1}];
+const RAW_EDGES = [{"from":"scripts_graphify_map_files","to":"scripts_graphify_map_files_changedpaths","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_map_files_changedpaths","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_map_files_changedpaths","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_pr","to":"scripts_graphify_map_files_changedpaths","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refresh","to":"scripts_graphify_map_files_changedpaths","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refreshneeded","to":"scripts_graphify_map_files_changedpaths","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_map_files","to":"scripts_graphify_map_files_ismapinput","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_map_files_ismapinput","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh_verifybase","to":"scripts_graphify_map_files_ismapinput","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_map_files_ismapinput","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refreshneeded","to":"scripts_graphify_map_files_ismapinput","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_map_files","to":"scripts_graphify_map_files_maponly","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_map_files_maponly","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh_publish","to":"scripts_graphify_map_files_maponly","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_map_files_maponly","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_pr","to":"scripts_graphify_map_files_maponly","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_pr_isrefreshpr","to":"scripts_graphify_map_files_maponly","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refresh","to":"scripts_graphify_map_files_maponly","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_refresh_mappedcommit","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refresh","to":"scripts_graphify_refresh_mappedcommit","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_pr","to":"scripts_graphify_refresh_pr_isrefreshpr","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_refresh_rebuildmap","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_refresh_refresh","to":"scripts_graphify_refresh_rebuildmap","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_refresh_refresh","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refresh","to":"scripts_graphify_detail_html_writedetailhtml","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_refresh","to":"scripts_graphify_refresh_refreshneeded","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_refresh_refreshneeded","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_publish_refresh_gh","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_publish_refresh_git","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh_verifybase","to":"scripts_graphify_publish_refresh_git","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_publish_refresh_publish","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_publish_refresh_publish","to":"scripts_graphify_publish_refresh_verifybase","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh_publish","to":"scripts_graphify_read_refresh_pr_readrefreshpr","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh_publish","to":"scripts_graphify_refresh_checks_mergecheckstate","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_publish_refresh_verifybase","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_read_refresh_pr_readrefreshpr","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_read_refresh_pr","to":"scripts_graphify_read_refresh_pr_readrefreshpr","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_refresh_checks_mergecheckstate","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_checks","to":"scripts_graphify_refresh_checks_mergecheckstate","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_main","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body_main","to":"scripts_validate_pr_body_validatepullrequestbody","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_readabletext","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body_readabletext","to":"scripts_validate_pr_body_withoutcomments","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body_validatepullrequestbody","to":"scripts_validate_pr_body_readabletext","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_sections","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body_validatepullrequestbody","to":"scripts_validate_pr_body_sections","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_validatepullrequestbody","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_validate_pr_body_validatepullrequestbody","to":"scripts_validate_pr_body_withoutcomments","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_withoutcomments","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_validate_wiki_pr_body_hascanonicalwikibody","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_validate_wiki_pr_body_hascanonicalwikibody","to":"scripts_validate_wiki_pr_body_matchesmaintenancebody","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_validate_wiki_pr_body_listchangedpaths","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_validate_wiki_pr_body_matchesmaintenancebody","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"scripts_graphify_detail_html_detailhtml","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_detail_html_detailhtml","to":"scripts_graphify_detail_html_replaceonce","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html_writedetailhtml","to":"scripts_graphify_detail_html_detailhtml","label":"calls","title":"calls [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"scripts_graphify_detail_html_replaceonce","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"scripts_graphify_detail_html_writedetailhtml","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_detail_html_writedetailhtml","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"scripts_graphify_detail_index_createdetailindex","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_index","to":"scripts_graphify_detail_index_createdetailindex","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_graphify_detail_index_createdetailindex","to":"scripts_graphify_detail_index_createdetailindex_view","label":"indirect_call","title":"indirect_call [INFERRED]","dashes":true,"width":1,"color":{"opacity":0.35},"confidence":"INFERRED"},{"from":"scripts_build","to":"scripts_build_render","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_map_files","to":"ref_node_child_process","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_map_files","to":"scripts_graphify_map_files_execfilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_map_files","to":"scripts_graphify_map_files_files","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_map_files","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_map_files","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_pr","to":"scripts_graphify_map_files","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"ref_node_child_process","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"ref_node_fs","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_detail_html","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_refresh_appendfilesync_readfilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh","to":"scripts_graphify_refresh_execfilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_refresh_pr","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_read_refresh_pr","to":"scripts_graphify_refresh_pr","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_pr","to":"ref_node_fs","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"ref_node_child_process","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"ref_node_timers","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_publish_refresh_execfilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_publish_refresh_settimeout_delay","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_read_refresh_pr","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_refresh_checks","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_refresh_pr_body","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_refresh_pr_branch","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_publish_refresh","to":"scripts_graphify_refresh_pr_title","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_read_refresh_pr","to":"scripts_graphify_refresh_pr_body","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_read_refresh_pr","to":"scripts_graphify_refresh_pr_branch","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_read_refresh_pr","to":"scripts_graphify_refresh_pr_title","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_refresh_checks","to":"scripts_graphify_refresh_checks_required","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"ref_node_fs","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_fs","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_required_checks","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_pr_body","to":"scripts_validate_pr_body_required_sections","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"ref_node_child_process","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"ref_node_fs","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_validate_wiki_pr_body_execfilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_validate_wiki_pr_body_maintenancebodies","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_validate_wiki_pr_body_readfilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"scripts_wiki_merge_wiki_sync","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_validate_wiki_pr_body","to":"users_joe_fusco_projects_brain_ui_scripts_wiki_merge_wiki_sync_wikifiles","label":"imports","title":"imports [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"ref_node_fs","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"scripts_graphify_detail_html_readfilesync_writefilesync","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_graphify_detail_html","to":"scripts_graphify_detail_index","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_build","to":"ref_node_fs","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_build","to":"ref_node_path","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_build","to":"ref_node_url","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_build","to":"ref_tailwindcss","label":"imports_from","title":"imports_from [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"},{"from":"scripts_build","to":"scripts_build_root","label":"contains","title":"contains [EXTRACTED]","dashes":false,"width":2,"color":{"opacity":0.7},"confidence":"EXTRACTED"}];
+
+
+// HTML-escape helper — prevents XSS when injecting graph data into innerHTML
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// Build vis datasets
+
+function createDetailIndex(nodes, edges) {
+  const nodeLimit = 220;
+  const edgeLimit = 700;
+  const byId = new Map(nodes.map(node => [node.id, node]));
+  const byCommunity = new Map();
+  const neighbors = new Map();
+
+  for (const node of [...nodes].sort((a, b) => b.degree - a.degree)) {
+    if (!byCommunity.has(node.community)) byCommunity.set(node.community, []);
+    byCommunity.get(node.community).push(node.id);
+    neighbors.set(node.id, new Set());
+  }
+  for (const { from, to } of edges) {
+    neighbors.get(from)?.add(to);
+    neighbors.get(to)?.add(from);
+  }
+
+  function view(community, focus) {
+    const ids = new Set();
+    if (byId.has(focus)) ids.add(focus);
+    for (const group of [neighbors.get(focus) ?? [], byCommunity.get(community) ?? []]) {
+      for (const id of group) {
+        if (ids.size === nodeLimit) break;
+        if (byId.has(id)) ids.add(id);
+      }
+    }
+
+    const connected = [];
+    const other = [];
+    for (const edge of edges) {
+      if (!ids.has(edge.from) || !ids.has(edge.to)) continue;
+      (edge.from === focus || edge.to === focus ? connected : other).push(edge);
+    }
+    return { nodes: Array.from(ids, id => byId.get(id)), edges: connected.concat(other).slice(0, edgeLimit) };
+  }
+
+  const communities = Array.from(byCommunity, ([cid, ids]) => {
+    const hub = byId.get(ids[0]);
+    const name = hub.community_name;
+    return {
+      cid,
+      label: name && name !== `Community ${cid}` ? name : hub.label,
+      color: hub.color?.background,
+      count: ids.length,
+    };
+  }).sort((a, b) => a.cid - b.cid);
+
+  return { byId, neighbors, view, communities };
+}
+const detail = createDetailIndex(RAW_NODES, RAW_EDGES);
+let nodesDS = new vis.DataSet();
+const edgesDS = new vis.DataSet();
+
+function renderDetail(community, focus) {
+  const view = detail.view(community, focus);
+  nodesDS = new vis.DataSet(view.nodes.map((node, index) => ({
+    ...node, font: { size: index < 10 ? 12 : node.font.size, color: themeLabelColor },
+    x: 30 * Math.sqrt(index) * Math.cos(index * 2.4),
+    y: 30 * Math.sqrt(index) * Math.sin(index * 2.4),
+  })));
+  const edges = new vis.DataSet(view.edges.map((edge, id) => ({
+    ...edge, id, label: '', arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+  })));
+  network.setData({ nodes: nodesDS, edges });
+  document.getElementById('legend-controls').textContent =
+    'Showing ' + view.nodes.length + ' of ' + RAW_NODES.length + ' nodes';
+  for (const button of document.querySelectorAll('#legend button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.community === String(community)));
+  }
+}
+
+const container = document.getElementById('graph');
+const network = new vis.Network(container, { nodes: nodesDS, edges: edgesDS }, {
+  physics: {
+    enabled: true,
+    solver: 'forceAtlas2Based',
+    forceAtlas2Based: {
+      gravitationalConstant: -60,
+      centralGravity: 0.005,
+      springLength: 120,
+      springConstant: 0.08,
+      damping: 0.4,
+      avoidOverlap: 0.8,
+    },
+    stabilization: { iterations: 65, fit: true },
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 100,
+    hideEdgesOnDrag: true,
+    navigationButtons: false,
+    keyboard: false,
+  },
+  nodes: { shape: 'dot', borderWidth: 1.5 },
+  edges: { smooth: { type: 'continuous', roundness: 0.2 }, selectionWidth: 3 },
+});
+
+// Theme toggle (#3894): Light / Dark / System, persisted in localStorage.
+const THEME_KEY = 'graphify-theme';
+const themeMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+let themeLabelColor = '#ffffff';  // matches the per-node font color set in Python
+function themePref() {
+  let p = null;
+  try { p = localStorage.getItem(THEME_KEY); } catch (e) {}
+  return (p === 'light' || p === 'dark' || p === 'system') ? p : null;
+}
+function applyTheme(pref) {
+  const t = pref === 'light' ? 'light' : (pref === 'system' && themeMQ && themeMQ.matches) ? 'light' : 'dark';
+  const root = document.documentElement;
+  if (!root) return;
+  root.setAttribute('data-theme', t);
+  document.querySelectorAll('[data-theme-choice]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.themeChoice === (pref || 'dark')));
+  });
+  const labelColor = getComputedStyle(root).getPropertyValue('--node-label').trim();
+  if (labelColor && labelColor !== themeLabelColor) {
+    themeLabelColor = labelColor;
+    nodesDS.update(nodesDS.get().map(n => ({ id: n.id, font: Object.assign({}, n.font, { color: labelColor }) })));
+  }
+}
+document.querySelectorAll('[data-theme-choice]').forEach(b => {
+  b.addEventListener('click', () => {
+    const pref = b.dataset.themeChoice;
+    try { localStorage.setItem(THEME_KEY, pref); } catch (e) {}
+    applyTheme(pref);
+  });
+});
+if (themeMQ) {
+  const onSchemeChange = () => { if (themePref() === 'system') applyTheme('system'); };
+  if (themeMQ.addEventListener) themeMQ.addEventListener('change', onSchemeChange);
+  else if (themeMQ.addListener) themeMQ.addListener(onSchemeChange);
+}
+applyTheme(themePref());
+
+network.on('stabilizationIterationsDone', () => network.stopSimulation());
+
+function showInfo(nodeId) {
+  const n = detail.byId.get(nodeId);
+  if (!n) return;
+  const neighborIds = Array.from(detail.neighbors.get(nodeId) ?? []).filter(id => id !== nodeId);
+  const neighborItems = neighborIds.map(nid => {
+    const nb = detail.byId.get(nid);
+    const color = nb ? nb.color.background : '#555';
+    return `<span class="neighbor-link" style="border-left-color:${esc(color)}" data-nid="${esc(nid)}">${esc(nb ? nb.label : nid)}</span>`;
+  }).join('');
+  const isMetaNode = !n.file_type && !n.source_file;
+  let html = `<div class="field"><b>${esc(n.label)}</b></div>`;
+  if (!isMetaNode) {
+    html += `<div class="field">Type: ${esc(n.file_type || 'unknown')}</div>`;
+  }
+  html += `<div class="field">Community: ${esc(n.community_name || '')}</div>`;
+  if (!isMetaNode) {
+    html += `<div class="field">Source: ${esc(n.source_file || '-')}</div>`;
+  } else if (n.member_count !== undefined && n.member_count !== null) {
+    html += `<div class="field">Members: ${esc(n.member_count)}</div>`;
+  }
+  html += `<div class="field">Degree: ${n.degree}</div>`;
+  if (neighborIds.length) {
+    html += `<div class="field" style="margin-top:8px;color:var(--text-2);font-size:11px">Neighbors (${neighborIds.length})</div><div id="neighbors-list">${neighborItems}</div>`;
+  }
+  document.getElementById('info-content').innerHTML = html;
+}
+
+function focusNode(nodeId) {
+  const node = detail.byId.get(nodeId);
+  if (!node) return;
+  if (!nodesDS.get(nodeId)) renderDetail(node.community, nodeId);
+  else network.focus(nodeId, { scale: 1.4, animation: true });
+  network.selectNodes([nodeId]);
+  showInfo(nodeId);
+}
+
+// Neighbor links use a data attribute + one delegated listener rather than an
+// inline onclick. A node id/label sourced from a document or a scraped URL
+// (graphify add) can contain a double-quote; dropping the stringified id
+// unescaped into a quoted onclick both broke every link and allowed a hostile
+// source to inject an event handler into the local report (stored XSS, #1838).
+// esc() on data-nid keeps the value inside the attribute; the listener reads it
+// back verbatim. Bound to document so it survives the innerHTML rebuild that
+// recreates #neighbors-list on each showInfo().
+document.addEventListener('click', e => {
+  const el = e.target.closest('.neighbor-link');
+  if (el && el.dataset.nid !== undefined) focusNode(el.dataset.nid);
+});
+
+// Sidebar tooltips reuse vis-network's .vis-tooltip style and 100ms tooltipDelay.
+// Names get one only when CSS ellipsis truncates them (the full text is still in
+// the DOM); counts always get one, to say what the number is. Text is set with
+// textContent only (labels are untrusted). Delegated on document so rows rebuilt
+// later (search results, showInfo()) are covered.
+const sidebarTip = document.createElement('div');
+sidebarTip.className = 'vis-tooltip';
+sidebarTip.style.cssText = 'white-space: normal; max-width: 360px; overflow-wrap: break-word;';
+document.body.appendChild(sidebarTip);
+let sidebarTipTimer = null;
+let sidebarTipEl = null;    // element whose text the tooltip shows
+let sidebarTipZone = null;  // element the pointer must leave to hide it
+function hideSidebarTip() {
+  clearTimeout(sidebarTipTimer);
+  sidebarTip.style.visibility = 'hidden';
+  sidebarTip.textContent = '';
+  sidebarTipEl = sidebarTipZone = null;
+}
+document.addEventListener('mouseover', e => {
+  const zone = e.target.closest && e.target.closest('.legend-count, .legend-item, .search-item, .neighbor-link');
+  // Anywhere on a legend row except its count (dot, checkbox, gaps, padding)
+  // stands for the row's name, so moving within the row never re-triggers it.
+  const el = zone && zone.classList.contains('legend-item') ? zone.querySelector('.legend-label') : zone;
+  if (!el || el === sidebarTipEl) return;
+  hideSidebarTip();
+  const isCount = el.classList.contains('legend-count');
+  if (!isCount && el.scrollWidth <= el.clientWidth) return;
+  const text = isCount ? `${el.textContent} ${el.textContent === '1' ? 'node' : 'nodes'}` : el.textContent;
+  sidebarTipEl = el;
+  sidebarTipZone = zone;
+  const x = e.clientX, y = e.clientY;
+  sidebarTipTimer = setTimeout(() => {
+    sidebarTip.textContent = text;
+    sidebarTip.style.left = sidebarTip.style.top = '0px';  // measure at full max-width
+    sidebarTip.style.visibility = 'visible';
+    const w = sidebarTip.offsetWidth, h = sidebarTip.offsetHeight;
+    sidebarTip.style.left = Math.max(4, Math.min(x + 12, window.innerWidth - w - 4)) + 'px';
+    sidebarTip.style.top = (y + 16 + h > window.innerHeight ? Math.max(4, y - h - 8) : y + 16) + 'px';
+  }, 100);
+});
+document.addEventListener('mouseout', e => {
+  if (sidebarTipZone && !sidebarTipZone.contains(e.relatedTarget)) hideSidebarTip();
+});
+// A click rebuilds or hides the row (showInfo(), search pick) without a mouseout.
+document.addEventListener('mousedown', hideSidebarTip);
+
+// Track hovered node — hover detection is more reliable than click params
+let hoveredNodeId = null;
+network.on('hoverNode', params => {
+  hoveredNodeId = params.node;
+  container.style.cursor = 'pointer';
+});
+network.on('blurNode', () => {
+  hoveredNodeId = null;
+  container.style.cursor = 'default';
+});
+container.addEventListener('click', () => {
+  if (hoveredNodeId !== null) {
+    showInfo(hoveredNodeId);
+    network.selectNodes([hoveredNodeId]);
+  }
+});
+network.on('click', params => {
+  if (params.nodes.length > 0) {
+    showInfo(params.nodes[0]);
+  } else if (hoveredNodeId === null) {
+    document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  }
+});
+
+const searchInput = document.getElementById('search');
+const searchResults = document.getElementById('search-results');
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase().trim();
+  searchResults.innerHTML = '';
+  if (!q) { searchResults.style.display = 'none'; return; }
+  const matches = RAW_NODES.filter(n => n.label.toLowerCase().includes(q)).slice(0, 20);
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
+  searchResults.style.display = 'block';
+  matches.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'search-item';
+    el.textContent = n.label;
+    el.style.borderLeft = `3px solid ${n.color.background}`;
+    el.style.paddingLeft = '8px';
+    el.onclick = () => {
+      focusNode(n.id);
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+    };
+    searchResults.appendChild(el);
+  });
+});
+document.addEventListener('click', e => {
+  if (!searchResults.contains(e.target) && e.target !== searchInput)
+    searchResults.style.display = 'none';
+});
+
+
+const legend = document.getElementById('legend');
+for (const community of detail.communities) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'legend-item';
+  button.dataset.community = community.cid;
+  button.innerHTML = '<span class="legend-dot"></span><span class="legend-label"></span><span class="legend-count"></span>';
+  button.querySelector('.legend-dot').style.background = community.color;
+  button.querySelector('.legend-label').textContent = community.label;
+  button.querySelector('.legend-count').textContent = community.count;
+  button.onclick = () => {
+    renderDetail(community.cid);
+    document.getElementById('info-content').innerHTML = '<span class="empty">Click a node to inspect it</span>';
+  };
+  legend.appendChild(button);
+}
+renderDetail(detail.communities[0]?.cid);
+</script>
+<script>
+// Render hyperedges as shaded regions
+const hyperedges = [];
+// afterDrawing passes ctx already transformed to network coordinate space.
+// Draw node positions raw — no manual pan/zoom/DPR math needed.
+
+// Andrew's monotone chain. Returns the hull in counter-clockwise order, which
+// is what the perimeter must be traced in. Collinear and duplicate points
+// collapse to the extremes, so degenerate member sets render as a segment
+// rather than a zero-area crossed path.
+function convexHull(pts) {
+    const p = pts.slice().sort((a, b) => (a.x - b.x) || (a.y - b.y));
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const build = seq => {
+        const out = [];
+        for (const q of seq) {
+            while (out.length >= 2 && cross(out[out.length - 2], out[out.length - 1], q) <= 0) out.pop();
+            out.push(q);
+        }
+        out.pop();
+        return out;
+    };
+    const hull = build(p).concat(build(p.slice().reverse()));
+    return hull.length >= 3 ? hull : p;
+}
+network.on('afterDrawing', function(ctx) {
+    hyperedges.forEach(h => {
+        const positions = h.nodes
+            .map(nid => network.getPositions([nid])[nid])
+            .filter(p => p !== undefined);
+        if (positions.length < 2) return;
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = '#6366f1';
+        ctx.strokeStyle = '#6366f1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        // Centroid and expanded hull in network coordinates.
+        // The perimeter must follow hull order, not h.nodes order: tracing the
+        // raw member order self-intersects whenever the layout does not happen
+        // to place members in angular order, filling as crossed wedges.
+        const cx = positions.reduce((s, p) => s + p.x, 0) / positions.length;
+        const cy = positions.reduce((s, p) => s + p.y, 0) / positions.length;
+        const hull = convexHull(positions);
+        const expanded = hull.map(p => ({
+            x: cx + (p.x - cx) * 1.15,
+            y: cy + (p.y - cy) * 1.15
+        }));
+        ctx.moveTo(expanded[0].x, expanded[0].y);
+        expanded.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.stroke();
+        // Label
+        ctx.globalAlpha = 0.8;
+        ctx.fillStyle = '#4f46e5';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(h.label, cx, cy - 5);
+        ctx.restore();
+    });
+});
+</script>
+</body>
+</html>
