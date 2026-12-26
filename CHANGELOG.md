@@ -2,6 +2,9 @@
 
 ## 0.2.0
 
+Use `bui-select-wrap` with `bui-select-face` and `bui-chevron` recipes.
+`--spacing-bui-chevron-inset` centers the icon in the reserved end space.
+
 Add `bui-field`, `bui-text-action`, `bui-select`, `bui-dropdown`,
 `bui-disclosure`, `bui-link` and `bui-spinner`. The shared field color is
 `--color-bui-field`. Invalid selects use `aria-invalid`, disclosures use `open`.

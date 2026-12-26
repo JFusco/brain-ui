@@ -95,6 +95,12 @@
   }
 }
 
+@utility bui-chevron {
+  @apply pointer-events-none absolute top-1/2 -translate-y-1/2 end-bui-chevron-inset size-bui-control-icon text-bui-muted;
+}
+@utility bui-select-face {
+  @apply w-full appearance-none pe-bui-control-end text-ellipsis forced-colors:appearance-auto forced-colors:pe-bui-control-inset;
+}
 @utility bui-field {
   @apply box-border min-w-0 max-w-full h-bui-control-height rounded-bui-control border border-solid border-bui-muted bg-bui-field px-bui-control-inset text-bui-control font-medium text-bui-ink;
   @variant focus-visible {
@@ -117,6 +123,15 @@
   }
 }
 @layer components {
+  .bui-select-wrap {
+    @apply relative block min-w-0 max-w-full;
+  }
+  .bui-select-wrap > svg {
+    @apply bui-chevron forced-colors:hidden;
+  }
+  .bui-select-wrap > .bui-select {
+    @apply bui-select-face;
+  }
   .bui-select {
     @apply bui-field scheme-dark;
   }

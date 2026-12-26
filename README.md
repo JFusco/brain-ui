@@ -101,3 +101,8 @@ with a summary. Use `bui-dropdown` on details with a summary and a div of
 actions for a list of commands. The host restores focus on selection or
 Escape. See [the examples](examples/fields.js). Add `bui-spinner` as an
 aria-hidden decoration beside visible loading text in a persistent status.
+
+Wrap a select and a decorative SVG sibling in `bui-select-wrap` to use
+the shared chevron. The icon sits midway through the reserved end space
+in either direction. Keep the SVG aria-hidden. In forced colors the
+browser draws its native arrow. Unwrapped selects retain the native arrow.

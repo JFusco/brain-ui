@@ -29,6 +29,30 @@ export async function checkFields(page, open) {
   assert(await body.isHidden());
   await open("primitives-select--loading", ".bui-select");
   assert(await page.getByRole("combobox").isDisabled());
+  const field = page.locator(".bui-select");
+  for (const dir of ["ltr", "rtl"]) {
+    const metrics = await field.evaluate((el, dir) => {
+      el.parentElement.dir = dir;
+      const css = getComputedStyle(el);
+      const icon = el.nextElementSibling.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      const center = icon.left + icon.width / 2;
+      return [
+        icon.width,
+        parseFloat(css.paddingInlineEnd),
+        dir === "ltr" ? box.right - center : center - box.left,
+        icon.top + icon.height / 2 - box.top - box.height / 2,
+      ];
+    }, dir);
+    assert.deepEqual(metrics, [18, 32, 16, 0]);
+  }
+  await page.emulateMedia({ forcedColors: "active" });
+  assert(await page.locator(".bui-select-wrap svg").isHidden());
+  assert.equal(
+    await field.evaluate((el) => getComputedStyle(el).appearance),
+    "auto",
+  );
+  await page.emulateMedia({ forcedColors: "none" });
   await open("primitives-link--in-page", ".bui-link");
   await page.locator(".bui-link").focus();
   await page.keyboard.press("Enter");

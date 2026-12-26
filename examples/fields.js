@@ -12,7 +12,14 @@ export function selectField(state = "ready") {
     for (const name of ["Atlas", "Beacon", "Field Notes"])
       select.add(new Option(name, name));
   if (state === "selected") select.value = "Beacon";
-  label.append("Project", select);
+  const face = document.createElement("span");
+  face.className = "bui-select-wrap";
+  face.append(select);
+  face.insertAdjacentHTML(
+    "beforeend",
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m7 10 5 5 5-5"/></svg>',
+  );
+  label.append("Project", face);
   const result = block("stack", label);
   if (state === "invalid") {
     const hint = message("Choose a project to continue.", "warning");

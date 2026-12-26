@@ -18,6 +18,9 @@
   --spacing-bui-control-inset: 10px;
   --spacing-bui-control-end: 32px;
   --spacing-bui-control-icon: 18px;
+  --spacing-bui-chevron-inset: calc(
+    (var(--spacing-bui-control-end) - var(--spacing-bui-control-icon)) / 2
+  );
   --spacing-bui-action-x: 13px;
   --spacing-bui-action-y: 9px;
   --text-bui-control: 14px;
