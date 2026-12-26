@@ -92,6 +92,10 @@ try {
   assert.equal(await style("button", "opacity"), "1");
   await open("motion-transitions--button-bar", ".bui-indicator");
   assert.equal(await style(".bui-indicator", "forcedColorAdjust"), "none");
+  assert.equal(
+    await style(".bui-indicator", "backgroundColor"),
+    "rgba(0, 0, 0, 0)",
+  );
   assert.equal(await style(".bui-indicator", "borderTopWidth"), "2px");
   await open("primitives-loading--progress", ".bui-progress");
   assert.equal(await style(".bui-progress", "forcedColorAdjust"), "none");

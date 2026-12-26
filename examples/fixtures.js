@@ -25,8 +25,9 @@ export function feedback(state, retry) {
   title.textContent = heading;
   const description = document.createElement("p");
   description.textContent = copy;
-  const group = block("stack", block("", title, description));
-  group.setAttribute("role", "status");
+  const copyGroup = block("", title, description);
+  const group = block("stack", copyGroup);
+  copyGroup.setAttribute("role", "status");
   if (state !== "empty")
     group.append(block("bui-actions", button("Retry", { click: retry })));
   return group;
@@ -54,6 +55,7 @@ export function lessons(state = "ready") {
     if (next !== "ready") {
       const notice = feedback(next, recover);
       notice.removeAttribute("role");
+      notice.querySelector('[role="status"]')?.removeAttribute("role");
       panel.append(notice);
     }
     live.textContent =

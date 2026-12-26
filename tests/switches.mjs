@@ -57,5 +57,16 @@ export async function checkSwitches(page, open) {
     ),
     "0s",
   );
+  await input.evaluate((i) => {
+    i.dir = "rtl";
+  });
+  assert.equal(
+    parseFloat(
+      await input.evaluate((i) => getComputedStyle(i, "::before").translate),
+    ),
+    -parseFloat(
+      await input.evaluate((i) => getComputedStyle(i, "::before").width),
+    ),
+  );
   await page.emulateMedia({ reducedMotion: "no-preference" });
 }

@@ -18,7 +18,7 @@
 @utility bui-indicator-style {
   @apply absolute inset-0 pointer-events-none origin-top-left -z-1 rounded-bui-control bg-bui-selected;
   @variant forced-colors {
-    @apply border-2 border-solid border-bui-highlight forced-color-adjust-none;
+    @apply border-2 border-solid border-bui-highlight bg-transparent forced-color-adjust-none;
   }
 }
 @layer components {
@@ -91,6 +91,9 @@
     }
   }
   .bui-switch:checked::before {
-    @apply translate-x-5 bg-bui-action-ink rtl:-translate-x-5;
+    @apply translate-x-5 bg-bui-action-ink;
+  }
+  .bui-switch:checked:is([dir="rtl"], [dir="rtl"] *)::before {
+    @apply -translate-x-5;
   }
 }

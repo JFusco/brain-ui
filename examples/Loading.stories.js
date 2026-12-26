@@ -1,10 +1,19 @@
-import { frame, loading, block } from "./controls.js";
+import { message, loading, block } from "./controls.js";
 export default { title: "Primitives/Loading" };
+function preview(part) {
+  const state = block(
+    "catalog stack",
+    message("Loading projects…"),
+    block(part),
+  );
+  state.setAttribute("role", "status");
+  return state;
+}
 export const Progress = {
-  render: () => block("catalog", block("bui-progress")),
+  render: () => preview("bui-progress"),
 };
 export const Placeholder = {
-  render: () => block("catalog", block("bui-placeholder medium")),
+  render: () => preview("bui-placeholder medium"),
 };
 export const Reading = {
   render: () => block("catalog", loading("Loading projects…")),
