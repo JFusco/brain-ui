@@ -1,1 +1,8 @@
-{"0": "Map freshness and scope", "1": "Map publication and checks", "2": "Pull request validation", "3": "Wiki synchronization policy", "4": "Interactive code map", "5": "Tailwind CSS build"}
+{
+  "0": "Map freshness and scope",
+  "1": "Map publication and checks",
+  "2": "Pull request validation",
+  "3": "Wiki synchronization policy",
+  "4": "Interactive code map",
+  "5": "Tailwind CSS build"
+}
