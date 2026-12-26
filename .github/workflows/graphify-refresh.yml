@@ -48,7 +48,7 @@ jobs:
         if: steps.freshness.outputs.needed == 'true'
         id: refresh
         run: |
-          python -m pip install 'graphifyy==0.9.105'
+          python -m pip install --require-hashes --only-binary=:all: -r .github/graphify-requirements.txt
           node scripts/graphify/refresh.cjs
       - name: Transfer only the tracked map
         if: steps.refresh.outputs.changed == 'true'

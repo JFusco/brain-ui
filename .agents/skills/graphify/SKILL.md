@@ -9,6 +9,8 @@ Use Graphify 0.9.105 from the repository root. The shared map is in
 `graphify-out/`; `.graphifyignore` limits it to maintained `src/` and
 `scripts/` code. The map is orientation, not runtime proof, and it does not
 replace the design notes in `README.md` or the boundaries in `AGENTS.md`.
+Graphify currently extracts JavaScript tooling. It skips CSS. Inspect the
+source exports and Storybook directly for component dependencies.
 
 - For broad current-code questions, run `graphify query "<question>"`.
   Use `graphify explain "<symbol>"`, `graphify path "<from>" "<to>"`, or

@@ -12,16 +12,19 @@ const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
 
 function verifyBase(source, git, paths) {
   git('fetch', '--no-tags', 'origin', 'main');
-  if (paths(source + '..origin/main').some(isMapInput)) {
+  const newer = paths(source + '..origin/main');
+  if (newer.some(file => mapOnly([file]))) return false;
+  if (newer.some(isMapInput)) {
     throw new Error('Brain UI source advanced while refreshing. The newer main run can refresh it.');
   }
+  return true;
 }
 
 async function publish({ git: runGit = git, gh: runGh = gh, paths: diff = changedPaths, wait = delay } = {}) {
   const source = runGit('rev-parse', 'HEAD');
   const paths = diff('HEAD');
   if (!mapOnly(paths)) throw new Error('Only tracked Graphify map changes can be published.');
-  verifyBase(source, runGit, diff);
+  if (!verifyBase(source, runGit, diff)) return;
 
   runGit('add', '--', ...paths);
   runGit('-c', 'user.name=github-actions[bot]',
@@ -54,7 +57,7 @@ async function publish({ git: runGit = git, gh: runGh = gh, paths: diff = change
     const checks = mergeCheckState(snapshot.statusCheckRollup);
     if (checks === 'failed') throw new Error('Graphify pull request checks did not pass.');
     if (checks === 'passed') {
-      verifyBase(source, runGit, diff);
+      if (!verifyBase(source, runGit, diff)) return;
       try {
         console.log(runGh('pr', 'merge', pr, '--merge', '--match-head-commit', head));
         return;

@@ -44,6 +44,12 @@ export const Primary = { args: { variant: "primary", label: "Save changes" } };
 export const StandardDisabled = { args: { disabled: true } };
 export const Compact = {
   ...Overview,
+  async play(context) {
+    await Overview.play(context);
+    const main = context.canvasElement.querySelector("main");
+    await expect(main.clientWidth).toBeLessThan(640);
+    await expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
+  },
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
 export const PrimaryDisabled = { args: { ...Primary.args, disabled: true } };

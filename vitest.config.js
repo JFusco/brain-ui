@@ -12,6 +12,7 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
+            viewport: { width: 375, height: 640 },
             provider: playwright(),
             instances: [{ browser: "chromium" }],
           },
