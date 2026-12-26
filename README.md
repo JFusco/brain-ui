@@ -96,11 +96,11 @@ and reduced motion. A host supplies its own interaction logic.
 
 Use `bui-select` on a labelled native select. Keep the operating system
 picker for every single choice, including sorting. Describe invalid values
-with linked help text. Use `bui-link`
-on an anchor with a real destination. Apply `bui-disclosure` to details
+with linked help text. See the [select examples](examples/fields.js).
+Use `bui-link` on an anchor with a real destination. Apply `bui-disclosure` to details
 with a summary. Use `bui-dropdown` on details with a summary and a div of
 actions only for command lists. The host restores focus on activation or
-Escape. See [the examples](examples/fields.js). Add `bui-spinner` as an
+Escape. Add `bui-spinner` as an
 aria-hidden decoration beside visible loading text in a persistent status.
 
 Wrap a select and a decorative SVG sibling in `bui-select-wrap` to use

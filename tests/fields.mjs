@@ -17,7 +17,6 @@ export async function checkFields(page, open) {
   await sort.focus();
   await page.keyboard.press("l");
   assert.equal(await sort.inputValue(), "Last capture");
-  await page.keyboard.press("Escape");
   assert(await sort.evaluate((el) => document.activeElement === el));
   await open("modules-dropdown--selected", "select.bui-select");
   assert.equal(await sort.inputValue(), "Last capture");
@@ -39,7 +38,7 @@ export async function checkFields(page, open) {
     const commands = document.createElement("details");
     commands.className = "bui-dropdown";
     commands.innerHTML =
-      "<summary>Actions</summary><div><button>Refresh</button></div>";
+      '<summary>Actions<svg aria-hidden="true"></svg></summary><div><button class="bui-button">Refresh</button></div>';
     document.body.append(commands);
   });
   const trigger = page.locator(".bui-dropdown summary");
@@ -57,6 +56,28 @@ export async function checkFields(page, open) {
   await trigger.focus();
   await page.keyboard.press("Enter");
   assert.deepEqual(await panelStyle(), ["grid", "border-box"]);
+  const icon = trigger.locator("svg");
+  assert.equal(
+    await icon.evaluate(async (el) => {
+      await Promise.all(
+        el.getAnimations().map((animation) => animation.finished),
+      );
+      return getComputedStyle(el).rotate;
+    }),
+    "180deg",
+  );
+  await page.keyboard.press("Tab");
+  assert.deepEqual(
+    await panel
+      .locator("button")
+      .evaluate((el) => [
+        el === document.activeElement,
+        ["flow-start", "flex-start", "start"].includes(
+          getComputedStyle(el).justifyContent,
+        ),
+      ]),
+    [true, true],
+  );
   await trigger.press("Enter");
   assert(await panel.isHidden());
   await open("primitives-disclosure--collapsed", ".bui-disclosure");
