@@ -16,7 +16,7 @@
   }
 }
 @utility bui-indicator-style {
-  @apply absolute inset-0 pointer-events-none origin-top-left -z-1 rounded-bui-control bg-bui-selected;
+  @apply absolute box-border border border-solid border-bui-accent inset-0 pointer-events-none origin-top-left -z-1 rounded-bui-control bg-bui-selected;
   @variant forced-colors {
     @apply border-2 border-solid border-bui-highlight bg-transparent forced-color-adjust-none;
   }
@@ -35,7 +35,7 @@
     @apply bui-progress-style;
   }
   .bui-placeholder {
-    @apply block h-3 rounded-bui-control bg-bui-muted/25 motion-safe:animate-bui-pulse forced-colors:animate-none forced-colors:border forced-colors:border-solid forced-colors:border-bui-system-ink;
+    @apply block box-border h-3 rounded-bui-control bg-bui-muted/25 motion-safe:animate-bui-pulse forced-colors:animate-none forced-colors:border forced-colors:border-solid forced-colors:border-bui-system-ink;
   }
   .bui-status {
     @apply inline-flex items-center gap-2 text-bui-label font-bui-label text-bui-muted;
@@ -47,7 +47,7 @@
     @apply text-bui-warning;
   }
   .bui-segments {
-    @apply isolate inline-flex flex-wrap gap-0.5 rounded-bui-action border border-solid border-bui-action-edge p-0.75;
+    @apply isolate box-border inline-flex flex-wrap gap-0.5 rounded-bui-action border border-solid border-bui-action-edge p-0.75;
   }
   .bui-segments .bui-button {
     @apply relative border-0 bg-transparent text-bui-muted hover:text-bui-ink;

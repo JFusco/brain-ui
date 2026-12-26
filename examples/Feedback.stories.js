@@ -10,6 +10,8 @@ export default {
       loading.removeAttribute("role");
       status.replaceChildren(loading);
       status.nextElementSibling?.remove();
+      status.tabIndex = -1;
+      status.focus();
     };
     content.append(feedback(state, retry));
     return content;

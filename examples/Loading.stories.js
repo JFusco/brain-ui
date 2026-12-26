@@ -1,13 +1,9 @@
 import { message, loading, block } from "./controls.js";
 export default { title: "Primitives/Loading" };
 function preview(part) {
-  const state = block(
-    "catalog stack",
-    message("Loading projects…"),
-    block(part),
-  );
+  const state = block("stack", message("Loading projects…"), block(part));
   state.setAttribute("role", "status");
-  return state;
+  return block("catalog", state);
 }
 export const Progress = {
   render: () => preview("bui-progress"),

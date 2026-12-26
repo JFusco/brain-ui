@@ -57,6 +57,11 @@ try {
     assert(entries["pages-lessons--" + state]);
   await checkSwitches(page, open);
   await open("motion-transitions--button-bar", ".bui-segments");
+  assert.equal(await style(".bui-indicator", "borderTopWidth"), "1px");
+  assert.equal(
+    await style(".bui-indicator", "borderTopColor"),
+    "rgb(157, 234, 202)",
+  );
   const save = page.getByRole("button", { name: "Save changes" });
   const cancel = page.getByRole("button", { name: "Cancel" });
   await cancel.focus();
@@ -72,16 +77,24 @@ try {
   assert.notEqual(await style(primary, "backgroundColor"), color);
   await page.keyboard.press("Enter");
   assert(await page.getByRole("button", { name: "Saving…" }).isDisabled());
-  assert.equal(await style(".bui-progress", "animationName"), "bui-progress");
   await cancel.click();
   await page.getByText("Changes cancelled").waitFor();
   assert(await save.isEnabled());
   await save.click();
   await page.getByText("Changes saved").waitFor();
+  await open("modules-feedback--unavailable", ".bui-actions button");
+  await page.getByRole("button", { name: "Retry" }).click();
+  assert(
+    await page
+      .getByRole("status")
+      .evaluate((node) => node === document.activeElement),
+  );
+  await open("primitives-loading--reading", ".bui-progress");
+  assert.equal(await style(".bui-progress", "animationName"), "bui-progress");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await open("motion-transitions--loading-to-content", ".bui-progress");
   assert.equal(await style(".bui-progress", "animationName"), "none");
   assert.equal(await style(".bui-placeholder", "animationName"), "none");
+  await open("motion-transitions--loading-to-content", ".bui-enter");
   await page.getByText("4 projects loaded").waitFor();
   assert.equal(await style(".bui-enter", "animationName"), "none");
   await page.emulateMedia({
