@@ -1,0 +1,46 @@
+@import "tailwindcss" source(none);
+@import "../src/index.css";
+@layer components {
+  body {
+    @apply bg-bui-canvas text-bui-ink font-sans antialiased;
+  }
+  main {
+    @apply mx-auto max-w-3xl px-8 pt-12;
+  }
+  header {
+    @apply mb-12 flex items-center gap-4 border-b border-bui-muted/25 pb-5 text-bui-muted;
+  }
+  strong {
+    @apply text-bui-accent;
+  }
+  h1 {
+    @apply text-4xl font-semibold tracking-tight;
+  }
+  p {
+    @apply mt-3 mb-8 text-bui-muted;
+  }
+  section,
+  footer {
+    @apply grid grid-cols-3 items-center justify-items-start gap-4 border-t border-bui-muted/25 py-6;
+  }
+  h2 {
+    @apply font-medium;
+  }
+  footer {
+    @apply text-bui-label text-bui-muted;
+  }
+  footer span:first-child {
+    @apply col-start-2;
+  }
+  @media (width < theme(--breakpoint-sm)) {
+    section {
+      @apply grid-cols-2;
+    }
+    h2 {
+      @apply col-span-2;
+    }
+    footer {
+      @apply hidden;
+    }
+  }
+}
