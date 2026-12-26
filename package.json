@@ -20,13 +20,15 @@
   "scripts": {
     "prepare": "husky",
     "build": "node scripts/build.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "vitest run",
     "lint:commit": "commitlint",
     "lint:pr": "node scripts/validate_pr_body.cjs",
-    "lint": "prettier --check src examples scripts/*.mjs tests/*.mjs package.json",
-    "verify:code": "pnpm lint && pnpm build && pnpm test",
+    "lint": "prettier --check src examples .storybook vitest.config.js scripts/*.mjs tests/*.mjs package.json",
+    "verify:code": "pnpm lint && pnpm build && pnpm test && pnpm run build:storybook",
     "verify:ci": "pnpm run verify:code && node scripts/wiki/check.cjs",
-    "verify:push": "pnpm run verify:ci"
+    "verify:push": "pnpm run verify:ci",
+    "storybook": "storybook dev --host 127.0.0.1 --no-open -p 6006",
+    "build:storybook": "storybook build -o dist/storybook --quiet"
   },
   "peerDependencies": {
     "tailwindcss": "^4.3.5"
@@ -34,8 +36,17 @@
   "devDependencies": {
     "@commitlint/cli": "20.5.3",
     "@commitlint/config-conventional": "20.5.3",
+    "@storybook/addon-a11y": "11.1.0",
+    "@storybook/addon-vitest": "11.1.0",
+    "@storybook/html-vite": "11.1.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitest/browser-playwright": "5.1.2",
     "husky": "9.1.7",
+    "playwright": "1.66.1",
     "prettier": "3.10.2",
-    "tailwindcss": "4.3.5"
+    "storybook": "11.1.0",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }

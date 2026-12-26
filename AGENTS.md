@@ -24,12 +24,12 @@ Use synthetic fixtures. Never enable capture as part of UI work.
 ## Development and delivery
 
 Use Node 24.14+ and the pnpm pinned in package.json. Run pnpm install
---frozen-lockfile, pnpm run verify:ci and review the built example. Keep Husky,
+--frozen-lockfile, pnpm exec playwright install chromium, pnpm run verify:ci and review the Storybook states and offline build. Keep Husky,
 commitlint, the PR template and all checks enabled. Scope each file to one
 concern. Avoid files longer than 180 lines outside generated or managed code.
 
 The Office runs hands-off delivery for the private Brain UI project board.
-Open it with gh project view 16 --owner JFusco --web. New issues enter Backlog.
+New issues enter Backlog.
 Triage moves eligible work to Ready. Respect Block, project holds, prerequisites
 and explicit ownership. Board membership grants no capture or data access.
 
@@ -41,13 +41,19 @@ Only canonical wiki and Graphify automation owns its generated updates.
 For interactive work, start from updated main in an isolated checkout. File or
 reuse one scoped issue and verify the saved labels including an area label.
 Use codex/<issue>-<slug>. Never push to main. Review staged changes and privacy.
-Use a conventional imperative subject with a scope with a lowercase scope, 50 character
+Use a conventional imperative subject with a lowercase scope, 50 character
 subject and 72 character body lines. Push the branch, validate the completed
 PR template with pnpm run lint:pr and link the issue with Closes. Check the saved
 PR, resolve independent review findings, and verify green checks on the exact
 head. Merge only with explicit approval. Confirm the merge, issue and board.
 Remove only verified merged branches and clean worktrees owned by this task.
 Preserve unrelated files, changes and active sessions.
+
+Use Storybook for synthetic component examples. Group by component and
+name the variant before its state. Use Vitest for source and browser tests.
+Verify each intended story ran in Chromium. A build alone cannot prove it.
+The managed wiki pre-commit step is advisory. Pre-push and CI require the
+wiki check. Keep managed wiki scripts separate from source formatting.
 
 ## Graphify
 

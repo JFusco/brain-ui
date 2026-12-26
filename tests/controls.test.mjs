@@ -1,4 +1,4 @@
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { render } from "../scripts/build.mjs";
@@ -13,9 +13,9 @@ test("offline consumers can use the controls without preflight or scanning", asy
     ":hover",
     "prefers-reduced-motion",
     "data-variant",
-    "outline-color: var(--color-action-focus)",
-    "font-size: var(--text-label)",
-    "background-color: var(--color-accent)",
+    "outline-color: var(--color-bui-action-focus)",
+    "font-size: var(--text-bui-label)",
+    "background-color: var(--color-bui-accent)",
   ])
     assert.ok(css.includes(part), part);
   assert.doesNotMatch(css, /@apply|@theme|@import|::file-selector-button/);
@@ -25,7 +25,7 @@ test("offline consumers can use the controls without preflight or scanning", asy
     "end: 32px",
     "icon: 18px",
   ])
-    assert.ok(css.includes("--spacing-control-" + metric));
+    assert.ok(css.includes("--spacing-bui-control-" + metric));
 });
 test("package exposes only tracked CSS entries", () => {
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
@@ -41,4 +41,37 @@ test("package exposes only tracked CSS entries", () => {
       /url\(|@import\s+["']tailwindcss|\[\d+px\]/,
     );
   }
+});
+
+test("Vite builds the public contract with Tailwind preflight", async () => {
+  const { build } = await import("vite");
+  const { default: tailwind } = await import("@tailwindcss/vite");
+  const { output } = await build({
+    configFile: false,
+    logLevel: "silent",
+    plugins: [tailwind()],
+    build: {
+      write: false,
+      cssMinify: false,
+      rolldownOptions: { input: "examples/index.html" },
+    },
+  });
+  const css = output.find((entry) => entry.fileName.endsWith(".css")).source;
+  assert.match(css, /\.bui-button/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /forced-colors/);
+  assert.match(css, /grid-template-columns: repeat\(2,/);
+  assert.doesNotMatch(css, /@apply|@theme|@import/);
+}, 30000);
+
+test("host button hooks reuse both variants without scanning", async () => {
+  const css = await render(
+    '@import "tailwindcss/theme.css" layer(theme); @import "../src/index.css"; .host { @apply bui-action; } .host.primary { @apply bui-primary; }',
+  );
+  assert.match(css, /\.host\s*\{[^}]*--color-bui-action\)/);
+  assert.match(css, /\.host\.primary\s*\{[^}]*--color-bui-accent\)/);
+  assert.match(
+    css.slice(css.indexOf(".host.primary")),
+    /--color-bui-action-highlight\)/,
+  );
 });

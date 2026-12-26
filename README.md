@@ -1,7 +1,7 @@
 # Brain UI
 
 Shared Tailwind CSS v4 source for Brain and Project Memory. The first release
-covers the dark palette, native input metrics and standard and primary actions.
+covers the dark palette, native input metric tokens and standard and primary actions.
 The library ships no runtime code, data, preflight or network dependencies.
 
 ## Preview
@@ -10,9 +10,18 @@ Use Node 24.14 or later and the pnpm pinned in package.json.
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
 pnpm run verify:ci
-open dist/index.html
+pnpm storybook
 ```
+
+Vitest runs the offline and Vite contracts in Node and the named stories
+in headless Chromium with accessibility violations set to fail. Repeat
+the browser install after Playwright upgrades. The built Storybook is
+under dist/storybook. Open dist/index.html for the standalone sample.
+Check the static build at narrow and wide widths, keyboard focus, hover,
+forced colors and reduced motion. Automated tests cover only part of
+accessibility. Development tools stay outside the CSS exports.
 
 ## Consume
 
@@ -20,7 +29,7 @@ Use an immutable reviewed release commit. Copy the three files under src/
 together into a versioned vendor directory and record the commit and each file's
 SHA-256 in the consumer. Verify those bytes in CI. Vendor updates belong to
 separate consumer PRs. Do not edit the copies or import a sibling checkout.
-The source package is private to prevent accidental npm publication.
+The npm manifest uses `private: true` to prevent accidental npm publication.
 
 ```css
 @import "tailwindcss";
@@ -46,7 +55,7 @@ permissions, capture, charts, data models and navigation in the host.
 
 See [agent guidance](AGENTS.md), [the wiki](wiki/INDEX.md),
 [release notes](CHANGELOG.md), and [the code map guide](.agents/skills/graphify/SKILL.md).
-Open the private delivery board with `gh project view 16 --owner JFusco --web`.
+Track work on the linked private project board.
 The Office handles eligible tickets and trusted dependency PRs. Pin Courier
 uses the standard preset through the central runner. Its isolated selector is
 `brain_ui_only`. Dependabot handles security updates. GitHub Actions requires
