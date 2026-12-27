@@ -1,6 +1,6 @@
 {
   "name": "@jfusco/brain-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Source CSS for Brain and Project Memory",
   "type": "module",

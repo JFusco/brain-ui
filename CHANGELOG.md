@@ -1,5 +1,10 @@
 # Changes
 
+## 0.2.1
+
+Switches now respect the native `hidden` attribute in hosts that omit Tailwind
+preflight. Visible switches keep the same styling and keyboard behavior.
+
 ## 0.2.0
 
 Status labels respect `hidden`. The spinner keeps its open arc in forced colors.
