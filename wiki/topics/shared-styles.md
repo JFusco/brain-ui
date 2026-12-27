@@ -26,3 +26,10 @@ Keep the marker stationary across wrapped rows and with reduced motion.
 The library keeps its CSS-only contract. Generate a manifest from raw Git blobs so both offline build paths can verify the same reviewed input. Only a maintainer can publish a verified draft.
 
 See the [delivery record](../journal/2026-12-27-release-manifest.md) and [operator instructions](../../README.md).
+
+## Private packaging rehearsal
+
+Keep vendoring until a separate release and adoption decision. A private
+[preview](../../scripts/npm-preview.mjs) pairs archived bytes with a full
+source commit and checks the source-only export contract. Its local receipt
+cannot authorize a release. See the [rehearsal record](../journal/2026-12-27-private-preview.md).
