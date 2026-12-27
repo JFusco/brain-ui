@@ -176,3 +176,9 @@
     @apply inline-block box-border shrink-0 size-4 rounded-full border-2 border-solid border-current border-e-transparent motion-safe:animate-spin forced-colors:forced-color-adjust-none forced-colors:border-bui-system-ink forced-colors:border-e-transparent;
   }
 }
+
+@layer components {
+  [data-bui-theme="light"] .bui-select {
+    @apply scheme-light;
+  }
+}

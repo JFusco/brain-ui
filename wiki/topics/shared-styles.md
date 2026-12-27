@@ -69,3 +69,10 @@ An accepted upload can take several minutes to appear on npm. Allow up to
 fail if the archive remains unverified. Keep a single write attempt and
 use the read-only audit to confirm a late download.
 See the [delivery record](../journal/2026-12-27-npm-registry-delay.md).
+
+## Scoped themes and drawers
+
+Apply `data-bui-theme="light"` to the container for a light surface.
+Keep default controls dark elsewhere. Use [drawer examples](../../examples/Drawer.stories.js)
+for the header, scroll region and button list. Hosts implement the
+interaction and honor reduced motion. See the [change record](../journal/2026-12-27-scoped-theme.md).

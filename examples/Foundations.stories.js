@@ -38,3 +38,20 @@ export const Typography = {
     return root;
   },
 };
+
+export const Light = {
+  render() {
+    const root = frame(
+      "Light theme",
+      "Brain UI   /   Styleguide",
+      "Use the same controls on a light surface.",
+    );
+    root.dataset.buiTheme = "light";
+    root.classList.add("light-example");
+    const group = block("bui-actions");
+    group.innerHTML =
+      '<select class="bui-select" aria-label="Status"><option>All statuses</option></select><button class="bui-button">Cancel</button><button class="bui-button" data-variant="primary">Apply</button><span class="bui-status" data-tone="warning">Needs review</span>';
+    root.append(group);
+    return root;
+  },
+};

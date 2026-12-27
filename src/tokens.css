@@ -65,3 +65,36 @@
     }
   }
 }
+
+@layer theme {
+  [data-bui-theme="light"] {
+    color-scheme: light;
+    --color-bui-canvas: #f8fafb;
+    --color-bui-field: #ffffff;
+    --color-bui-ink: #142833;
+    --color-bui-muted: #526874;
+    --color-bui-accent: #106b55;
+    --color-bui-warning: #945106;
+    --color-bui-selected: #eaf5fb;
+    --color-bui-action: #ffffff;
+    --color-bui-action-hover: #eff4f6;
+    --color-bui-action-edge: #738993;
+    --color-bui-action-ink: #ffffff;
+    --color-bui-action-highlight: #095642;
+    --color-bui-action-focus: #0b6590;
+  }
+}
+
+@theme static {
+  --spacing-bui-drawer: 390px;
+  --spacing-bui-drawer-wide: 430px;
+  --spacing-bui-drawer-tablet: 355px;
+  --spacing-bui-drawer-head: 58px;
+  --spacing-bui-drawer-inset: 24px;
+  --spacing-bui-drawer-compact: 16px;
+  --ease-bui-drawer: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bui-drawer-close: cubic-bezier(0.4, 0, 0.6, 1);
+  --bui-drawer-enter: 340ms;
+  --bui-drawer-exit: 260ms;
+  --bui-drawer-page: 280ms;
+}

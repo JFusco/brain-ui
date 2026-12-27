@@ -95,3 +95,9 @@
     @apply sr-only;
   }
 }
+
+@layer components {
+  .light-example {
+    @apply bg-bui-canvas text-bui-ink;
+  }
+}

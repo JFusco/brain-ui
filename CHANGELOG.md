@@ -1,5 +1,13 @@
 # Changes
 
+## Unreleased · minor
+
+Add drawer dimensions, easing, duration tokens and reusable panel, heading,
+scroll region and navigation row styles.
+
+Add a scoped light palette and native select scheme with
+`data-bui-theme="light"`. Unscoped consumers keep the dark palette.
+
 ## 0.2.1
 
 Switches now respect the native `hidden` attribute in hosts that omit Tailwind
