@@ -1,7 +1,1 @@
-{
-  "0": "Map freshness and scope",
-  "1": "Map publication and checks",
-  "2": "Pull request validation",
-  "3": "Wiki synchronization policy",
-  "4": "Interactive code map"
-}
+{"0": "Map freshness and scope", "1": "Map publication and checks", "2": "Pull request validation", "3": "Wiki synchronization policy", "4": "Interactive code map", "5": "validate_wiki_pr_body.cjs", "6": "validate_pr_body.cjs", "7": "detail-html.cjs", "8": "refresh.cjs", "9": "map-files.cjs", "10": "isMapInput"}
