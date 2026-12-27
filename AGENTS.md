@@ -18,8 +18,10 @@ Use synthetic fixtures. Never enable capture as part of UI work.
   compilation paths before changing the public contract.
 - Record token, class and state changes in CHANGELOG.md. Removing or renaming a
   public class or token requires a major version. Additive features and visual
-  changes require a minor version. Never silently update another checkout or
-  publish a package. A consumer adopts a reviewed revision in its own PR.
+  changes require a minor version. Never silently update another checkout.
+  Only the trusted npm workflow may publish an approved release PR merged
+  to main. Follow RELEASING.md and never publish from a working copy.
+  A consumer adopts a reviewed revision in its own PR.
 
 ## Development and delivery
 

@@ -47,3 +47,10 @@ Generate one record from a clean commit and reproduce it against the PR head.
 The release check enforces version floors for named CSS changes. Reviewers
 classify visual and state changes. Keep a merge commit for source ancestry.
 See the [delivery record](../journal/2026-12-27-prepare-npm.md).
+
+## Publish reviewed CSS archives from main
+
+Only an approved release merge can promote its reviewed archive. Isolate the
+trusted publish job, verify the downloaded bytes and use read-only audits
+for recovery. Keep package adoption in separate consumer reviews.
+See the [delivery record](../journal/2026-12-27-publish-npm.md).
