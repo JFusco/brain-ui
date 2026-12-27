@@ -61,3 +61,11 @@ A hidden switch occupied layout space without preflight. Guard the switch
 rule with the same zero-specificity visibility condition as the status label.
 The theme-only Chromium regression exercises both hiding and restoring it.
 See the [delivery record](../journal/2026-12-27-switch-hidden.md).
+
+## Wait for delayed npm archives
+
+An accepted upload can take several minutes to appear on npm. Allow up to
+40 checks at 15-second intervals within a ten-minute polling window, then
+fail if the archive remains unverified. Keep a single write attempt and
+use the read-only audit to confirm a late download.
+See the [delivery record](../journal/2026-12-27-npm-registry-delay.md).

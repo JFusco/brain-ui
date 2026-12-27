@@ -57,7 +57,8 @@ jobs:
       vars.BRAIN_UI_NPM_PUBLISH == 'enabled'
     runs-on: ubuntu-latest
     environment: npm
-    timeout-minutes: 10
+    # Allow for setup, a single two-minute write and ten minutes of reads.
+    timeout-minutes: 16
     permissions:
       contents: read
       pull-requests: read

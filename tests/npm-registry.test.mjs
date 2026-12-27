@@ -100,6 +100,34 @@ test("never retry a write when the response is lost", async () => {
   expect(send).toHaveBeenCalledExactlyOnceWith(file);
 });
 
+test("wait for delayed metadata and then the archive without republishing", async () => {
+  const send = vi.fn();
+  let elapsed = 0;
+  const pause = (ms) => (elapsed += ms);
+  const verify = () => {
+    if (elapsed < 180_000) return false;
+    if (elapsed < 420_000) throw new Error("npm registry HTTP 404");
+    return inspect(record, request(info()));
+  };
+  await expect(deliver(record, file, send, verify, pause)).resolves.toMatch(
+    /verified/,
+  );
+  expect(send).toHaveBeenCalledExactlyOnceWith(file);
+  expect(elapsed).toBe(420_000);
+});
+
+test("stop scheduling reads at the deadline and report the last error", async () => {
+  using clock = vi.spyOn(performance, "now").mockReturnValue(0);
+  const pause = vi.fn(() => clock.mockReturnValue(600_000));
+  const verify = vi.fn().mockRejectedValue(new Error("offline"));
+  verify.mockResolvedValueOnce(false);
+  const send = vi.fn();
+  const result = deliver(record, file, send, verify, pause);
+  await expect(result).rejects.toThrow("offline");
+  expect(pause).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
 test("refuse to write on uncertain preflight, bad archive or unconfirmed retry", async () => {
   const send = vi.fn();
   const down = vi.fn().mockRejectedValue(new Error("unavailable"));
@@ -110,9 +138,12 @@ test("refuse to write on uncertain preflight, bad archive or unconfirmed retry",
     /archive/,
   );
   expect(send).not.toHaveBeenCalled();
-  await expect(
-    deliver(record, file, send, () => false, vi.fn()),
-  ).rejects.toThrow(/unconfirmed/);
+  const pause = vi.fn();
+  await expect(deliver(record, file, send, () => false, pause)).rejects.toThrow(
+    /unconfirmed/,
+  );
+  expect(pause).toHaveBeenCalledTimes(40);
+  expect(pause).toHaveBeenCalledWith(15_000);
   expect(send).toHaveBeenCalledTimes(1);
 });
 

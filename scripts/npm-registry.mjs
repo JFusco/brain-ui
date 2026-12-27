@@ -114,15 +114,24 @@ export async function deliver(
   } catch (error) {
     failure = error;
   }
-  for (let i = 0; i < 10; i++) {
-    await pause(6000);
+  // Metadata can arrive minutes before the archive. Count network time too.
+  const attempts = 40;
+  const interval = 15_000;
+  const deadline = performance.now() + attempts * interval;
+  let readError;
+  for (let i = 0; i < attempts; i++) {
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) break;
+    await pause(Math.min(interval, remaining));
     try {
       if (await verify(record)) return "Public archive verified";
+      readError = undefined;
     } catch (error) {
-      if (i === 9) throw error;
+      readError = error;
     }
   }
   throw (
+    readError ??
     failure ??
     new Error("Publication unconfirmed. Inspect npm before rerunning.")
   );
