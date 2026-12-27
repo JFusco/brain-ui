@@ -1,0 +1,65 @@
+name: Verify CSS release
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Reviewed full commit SHA on main
+        required: true
+        type: string
+      prepare:
+        description: Prepare an authorized draft for manual review
+        default: false
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: brain-ui-release
+  cancel-in-progress: false
+env:
+  HUSKY: '0'
+  GRAPHIFY_SKIP_HOOK: '1'
+  CANDIDATE: ${{ inputs.commit }}
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'JFusco/brain-ui'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.14.0'
+      - name: Inspect candidate with trusted tooling
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs "$CANDIDATE" --verify | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+      - name: Check out verified revision
+        run: git switch --detach "$CANDIDATE"
+      - run: corepack enable && corepack install
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run verify:ci
+  draft:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && inputs.prepare && vars.BRAIN_UI_DRAFT_SHA == inputs.commit
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.14.0'
+      - name: Recompute from Git objects and reconcile the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRAIN_UI_DRAFT_SHA: ${{ vars.BRAIN_UI_DRAFT_SHA }}
+        run: node scripts/release.mjs "$CANDIDATE" --draft

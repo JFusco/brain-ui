@@ -20,3 +20,9 @@ reduced motion, forced colors and readability at compact widths.
 A labelled native switch toggles a setting. A segmented group selects one
 view. The indicator follows the selected button without moving the labels.
 Keep the marker stationary across wrapped rows and with reduced motion.
+
+## Verify CSS release candidates
+
+The library keeps its CSS-only contract. Generate a manifest from raw Git blobs so both offline build paths can verify the same reviewed input. Only a maintainer can publish a verified draft.
+
+See the [delivery record](../journal/2026-12-27-release-manifest.md) and [operator instructions](../../README.md).
