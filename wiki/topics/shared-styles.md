@@ -33,3 +33,10 @@ Keep vendoring until a separate release and adoption decision. A private
 [preview](../../scripts/npm-preview.mjs) pairs archived bytes with a full
 source commit and checks the source-only export contract. Its local receipt
 cannot authorize a release. See the [rehearsal record](../journal/2026-12-27-private-preview.md).
+
+## MIT CSS package candidate
+
+The [candidate record](../../releases/0.2.0.json) binds an eight-file archive to
+a full source commit. The [verification command](../../scripts/npm-candidate.mjs)
+checks the package independently of the registry. Only a verified public download
+can proceed to a separate adoption review. See the [delivery record](../journal/2026-12-27-mit-candidate.md).

@@ -71,6 +71,26 @@ control, publisher identity, version availability, approved license and notices.
 A public candidate needs a new integrity record reviewed against its own bytes.
 Consumers keep their vendored revisions until separate adoption PRs.
 
+## Verify the MIT package candidate
+
+The [0.2.0 record](releases/0.2.0.json) identifies the [MIT CSS](distribution/LICENSE)
+candidate. Run both commands offline from a clean, trusted checkout of the reviewed
+record with full Git history, Node 24.14.0, npm 11.9.0 and tar.
+
+```sh
+pnpm run candidate:npm 0.2.0
+pnpm run candidate:npm 0.2.0 "$ARCHIVE"
+```
+
+The first command rebuilds and checks the candidate. Remove its temporary directory afterward.
+For the second, set `ARCHIVE` to an absolute tarball path outside the repository. It checks
+SHA-512 before comparing all eight files to the recorded Git source. Neither command publishes.
+
+For future versions, commit the reviewed inputs, then use [`buildCandidate(fullCommit)`](scripts/npm-candidate.mjs)
+to generate a record for separate review. Preserve prior records and their Git ancestry.
+Publishing requires explicit approval, publisher authentication and an available version.
+Verify a public download before separate consumer adoption. Hold adoption proposals and merges during withdrawal.
+
 ## Maintenance
 
 See [agent guidance](AGENTS.md), [the wiki](wiki/INDEX.md),
