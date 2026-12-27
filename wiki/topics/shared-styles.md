@@ -54,3 +54,10 @@ Only an approved release merge can promote its reviewed archive. Isolate the
 trusted publish job, verify the downloaded bytes and use read-only audits
 for recovery. Keep package adoption in separate consumer reviews.
 See the [delivery record](../journal/2026-12-27-publish-npm.md).
+
+## Honor native switch visibility
+
+A hidden switch occupied layout space without preflight. Guard the switch
+rule with the same zero-specificity visibility condition as the status label.
+The theme-only Chromium regression exercises both hiding and restoring it.
+See the [delivery record](../journal/2026-12-27-switch-hidden.md).

@@ -61,7 +61,7 @@
   .bui-indicator {
     @apply bui-indicator-style;
   }
-  .bui-switch {
+  .bui-switch:where(:not([hidden])) {
     @apply m-0 inline-flex box-border h-7 w-12 shrink-0 cursor-pointer appearance-none items-center rounded-full border-0 bg-bui-muted/65 p-1 align-middle;
     @variant checked {
       @apply bg-bui-accent;

@@ -1,6 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { chromium } from "playwright";
 import { render } from "../scripts/build.mjs";
 test("offline consumers can use the controls without preflight or scanning", async () => {
   const css = await render(
@@ -41,6 +42,38 @@ test("offline consumers can use the controls without preflight or scanning", asy
   ])
     assert.ok(css.includes("--spacing-bui-control-" + metric));
 });
+test("switches respect native hidden without preflight", async () => {
+  const css = await render(
+    '@import "tailwindcss/theme.css" layer(theme); @import "../src/index.css";',
+  );
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.setContent(
+      '<input type="checkbox" role="switch" aria-label="Show totals" class="bui-switch" hidden>',
+    );
+    await page.addStyleTag({ content: css });
+    const input = page.locator(".bui-switch");
+    assert.equal(await input.boundingBox(), null);
+    await input.evaluate((el) => {
+      el.hidden = false;
+    });
+    assert.equal(
+      await input.evaluate((el) => getComputedStyle(el).display),
+      "inline-flex",
+    );
+    await input.focus();
+    await page.keyboard.press("Space");
+    assert.ok(await input.isChecked());
+    await input.evaluate((el) => {
+      el.hidden = true;
+    });
+    assert.equal(await input.boundingBox(), null);
+  } finally {
+    await browser.close();
+  }
+}, 30000);
+
 test("package exposes only tracked CSS entries", () => {
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
   assert.deepEqual(Object.keys(pkg.exports), [
