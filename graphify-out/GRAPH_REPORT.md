@@ -1,17 +1,17 @@
 # Graph Report - brain-ui  (2026-12-27)
 
 ## Corpus Check
-- 14 files · ~3,864 words
+- 15 files · ~4,142 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: .css 3)
 
 ## Summary
-- 87 nodes · 147 edges · 10 communities (8 shown, 2 thin omitted)
-- Extraction: 86% EXTRACTED · 14% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.85)
+- 94 nodes · 169 edges · 8 communities (7 shown, 1 thin omitted)
+- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 20 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f0d040ad`
+- Built from commit: `2fc3574b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -24,20 +24,18 @@
 - Tailwind CSS build
 - release-draft.mjs
 - npm-preview.mjs
-- syncDraft
-- release.mjs
 
 ## God Nodes (most connected - your core abstractions)
 1. `mapOnly()` - 8 edges
 2. `refresh()` - 7 edges
 3. `changedPaths()` - 6 edges
-4. `isMapInput()` - 5 edges
-5. `verifyBase()` - 5 edges
-6. `publish()` - 5 edges
-7. `syncDraft()` - 5 edges
-8. `validatePullRequestBody()` - 5 edges
-9. `writeDetailHtml()` - 4 edges
-10. `refreshNeeded()` - 4 edges
+4. `packageInputs()` - 6 edges
+5. `isMapInput()` - 5 edges
+6. `verifyBase()` - 5 edges
+7. `publish()` - 5 edges
+8. `pack()` - 5 edges
+9. `syncDraft()` - 5 edges
+10. `validatePullRequestBody()` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `verifyBase()` --indirect_call--> `isMapInput()`  [INFERRED]
@@ -54,7 +52,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (10 total, 2 thin omitted)
+## Communities (8 total, 1 thin omitted)
 
 ### Community 0 - "Map freshness and scope"
 Cohesion: 0.27
@@ -77,24 +75,18 @@ Cohesion: 0.36
 Nodes (5): detailHtml(), { readFileSync, writeFileSync }, replaceOnce(), writeDetailHtml(), createDetailIndex()
 
 ### Community 6 - "release-draft.mjs"
-Cohesion: 0.40
-Nodes (3): api(), remote, tagTarget()
+Cohesion: 0.18
+Nodes (7): api(), before(), remote, syncDraft(), checkInventory(), tagTarget(), files
 
 ### Community 7 - "npm-preview.mjs"
-Cohesion: 0.43
-Nodes (5): exports, preview(), previewMetadata(), verifyArchive(), manifest()
-
-### Community 8 - "syncDraft"
-Cohesion: 0.40
-Nodes (3): before(), syncDraft(), checkInventory()
+Cohesion: 0.31
+Nodes (11): buildCandidate(), candidate(), compareRelease(), releaseInputs(), exports, pack(), packageInputs(), preview() (+3 more)
 
 ## Knowledge Gaps
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `syncDraft()` connect `syncDraft` to `release.mjs`, `release-draft.mjs`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Why does `mapOnly()` connect `Map publication and checks` to `Map freshness and scope`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
