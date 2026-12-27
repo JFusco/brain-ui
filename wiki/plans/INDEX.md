@@ -5,4 +5,5 @@ Executed-plan bodies are archived beside this file. Every historical candidate r
 | Date | Plan | Status | Evidence | Topics |
 | --- | --- | --- | --- | --- |
 | 2026-12-27 | [Verify CSS release candidates](./2026-12-27-verify-css-release-candidates-9987680667.md) | implemented | tests/release.test.mjs | shared-styles <!-- plan:9987680667886ca8ef5a3f7f4105a223fd5a5279e6f896975e0fb84753ef9ce9 --> |
+| 2026-12-27 | [Rehearse private CSS packaging](./2026-12-27-rehearse-private-css-packaging-dcbbafbdad.md) | implemented | scripts/npm-preview.mjs | shared-styles <!-- plan:dcbbafbdad295198eae0cfa777f7a1d0abca4dfe060ca67aa3c6c27c46c47ef1 --> |
 <!-- wiki-plan-rows -->

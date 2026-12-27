@@ -51,6 +51,26 @@ Applications with existing hooks can apply the `bui-action` utility and
 handling, accessible labels and rendering. Keep native palette extraction,
 permissions, capture, charts, data models and navigation in the host.
 
+## Rehearse npm packaging locally
+
+Run `pnpm run preview:npm "$(git rev-parse HEAD)"` from a Git checkout
+with npm and tar available. Supply a full reachable source commit. The command
+uses committed files and ignores working tree edits. It prints the temporary
+directory, archive location and a private preview record. Remove that
+directory after inspecting the result. No registry or publish token is needed.
+
+The stage and root both stay private. The preview declares `UNLICENSED`
+pending a rights decision. It includes four CSS sources, a consumer readme,
+the changelog and a minimal package manifest with a Tailwind peer. It excludes
+development hooks and runtime code. The command checks the actual archive
+against those inputs, then records its SHA-512 integrity and the four
+SHA-256 digests in a separate local `preview.json`.
+
+Keep the preview out of releases. Before public distribution, verify scope
+control, publisher identity, version availability, approved license and notices.
+A public candidate needs a new integrity record reviewed against its own bytes.
+Consumers keep their vendored revisions until separate adoption PRs.
+
 ## Maintenance
 
 See [agent guidance](AGENTS.md), [the wiki](wiki/INDEX.md),
