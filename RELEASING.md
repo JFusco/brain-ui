@@ -50,3 +50,43 @@ SHA-512 before comparing all eight files to the recorded Git source. Neither com
 4. Use a merge commit to preserve the recorded source. Squashing or rebasing
    drops that identity. The package must be approved before publication.
    Verify a public download before separate consumer adoption.
+
+## Automatic publication
+
+After Quality passes on the exact head, the repository owner approves the
+release before merging. Use an **Approve** review on that head. For a
+self-authored PR, post a new, unedited comment containing only
+`/approve-npm VERSION FULL_PR_HEAD_SHA`. Use the final PR commit, including
+the record. The source commit in the record is earlier. A push to the PR
+requires a new approval. Resolve any changes requested before approving.
+
+Merge with **Create a merge commit**. The [publisher](.github/workflows/publish-npm.yml)
+checks the push, both parents, same-repository PR, source, owner approval,
+current main and registry. Routine changes skip publishing. Release merges
+run the full checks without publish access. A fresh hosted runner repeats
+the checks on approval and archive integrity, then publishes the exact
+tarball to `latest` with provenance and scripts disabled. It verifies public
+metadata and download integrity. No dependency installation runs in that job.
+
+### Setup and recovery
+
+- Configure the GitHub `npm` environment for the `main` branch only. Bind
+  [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for
+  `@jfusco/brain-ui` to `JFusco/brain-ui`, `publish-npm.yml` and environment
+  `npm` with publish permission. Never add an npm token. Protect access to
+  main, the workflow, release scripts and environment settings.
+- Set the repository variable `BRAIN_UI_NPM_PUBLISH` to `enabled` to activate
+  the publisher. Delete the variable to pause future jobs. Cancel any queued
+  or running publish jobs and inspect npm before assuming a write stopped.
+  Revoke the npm trust configuration for emergency containment.
+- Monitor **Actions → Publish npm**. Manual dispatch on main only verifies
+  the current public archive. It cannot publish a version.
+- If a run fails, inspect the public version and the failed check first.
+  For a transient failure or a paused release, rerun **all jobs** on the
+  original push while its release is still current. Identical public bytes
+  are verified without writing again. A conflicting digest, deprecation,
+  newer stable version or unknown registry state stops the run.
+- Never replace a published version. For a defective package pause adoption,
+  deprecate the affected version under maintainer control, and prepare a
+  corrected release in a new PR. Consumer upgrades remain separate reviews.
+  The GitHub draft workflow is independent of npm.

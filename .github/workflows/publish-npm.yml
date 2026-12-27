@@ -1,0 +1,80 @@
+name: Publish npm
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {} # Read-only public package audit
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: npm-main-writers
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  verify:
+    if: github.repository == 'JFusco/brain-ui' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      integrity: ${{ steps.release.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.14.0'
+          package-manager-cache: false
+      - name: Audit current public release
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/npm-publish.mjs audit
+      - name: Verify approved merge and release archive
+        if: github.event_name == 'push'
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/npm-publish.mjs verify
+      - name: Test release on the merged revision
+        if: steps.release.outputs.integrity != ''
+        run: |
+          corepack enable && corepack install
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm exec playwright install --with-deps chromium
+          pnpm run verify:ci
+
+  publish:
+    needs: verify
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.repository == 'JFusco/brain-ui' && needs.verify.outputs.integrity != '' &&
+      vars.BRAIN_UI_NPM_PUBLISH == 'enabled'
+    runs-on: ubuntu-latest
+    environment: npm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.14.0'
+          package-manager-cache: false
+      - name: Recheck approval, reproduce bytes and verify npm
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_INTEGRITY: ${{ needs.verify.outputs.integrity }}
+        run: node scripts/npm-publish.mjs publish

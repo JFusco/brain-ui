@@ -8,4 +8,5 @@ Executed-plan bodies are archived beside this file. Every historical candidate r
 | 2026-12-27 | [Rehearse private CSS packaging](./2026-12-27-rehearse-private-css-packaging-dcbbafbdad.md) | implemented | scripts/npm-preview.mjs | shared-styles <!-- plan:dcbbafbdad295198eae0cfa777f7a1d0abca4dfe060ca67aa3c6c27c46c47ef1 --> |
 | 2026-12-27 | [Prepare a verified MIT CSS package](./2026-12-27-prepare-a-verified-mit-css-package-4625a2e03b.md) | implemented | releases/0.2.0.json | shared-styles <!-- plan:4625a2e03b33a3bf933682a61b355cbaac8f3e2fff786b8efd68f1d6c9875986 --> |
 | 2026-12-27 | [Prepare reproducible CSS releases during review](./2026-12-27-prepare-reproducible-css-releases-during-review-eee012cdb3.md) | implemented | tests/npm-change.test.mjs | shared-styles <!-- plan:eee012cdb3d9425bd942ddd60c046aedc89013ecb9026cc36d21a1b820f260a3 --> |
+| 2026-12-27 | [Publish approved CSS archives from the default branch](./2026-12-27-publish-approved-css-archives-from-the-default-branch-755fd496e0.md) | implemented | tests/npm-registry.test.mjs | shared-styles <!-- plan:755fd496e0fe286eafa9cdc93334c82743db51b675b1d2d968c00e1ffcc6de0d --> |
 <!-- wiki-plan-rows -->
