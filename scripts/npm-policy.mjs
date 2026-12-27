@@ -1,5 +1,33 @@
 import assert from "node:assert/strict";
 
+// Only selectors outside a style rule can define independent components.
+// Skip functional pseudo-class arguments before splitting selector lists.
+function standalone(css, add) {
+  const nested = [false];
+  let header = "";
+  let depth = 0;
+  for (const char of css.replace(
+    /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
+    '""',
+  )) {
+    if (char === "(" || char === "[") depth++;
+    if (char === ")" || char === "]") depth--;
+    if (depth) continue;
+    if (char === "{") {
+      const rule = header.trim();
+      const style = !rule.startsWith("@");
+      if (!nested.at(-1) && style) {
+        for (const part of rule.split(",")) {
+          const name = part.trim().match(/^\.bui-[\w-]+/)?.[0];
+          if (name) add(name);
+        }
+      }
+      nested.push(nested.at(-1) || style);
+    } else if (char === "}") nested.pop();
+    header = "{};".includes(char) ? "" : header + char;
+  }
+}
+
 // Compare the library's namespaced definitions. Reviewers classify visual
 // changes and state semantics, which cannot be inferred from a name alone.
 export function definitions(files) {
@@ -10,10 +38,10 @@ export function definitions(files) {
     // Keep contextual-only names too, without letting a descendant rule
     // mask the removal of a standalone class from a specific export.
     for (const name of css.match(/\.bui-[\w-]+/g) ?? []) names.add(name);
-    const pattern =
-      /(?:^|[{},;])\s*(\.bui-[\w-]+)|@utility\s+(bui-[\w-]+)|(--[\w-]+)\s*:/g;
-    for (const [, cls, utility, token] of css.matchAll(pattern))
-      names.add(path + ":" + (cls ?? token ?? "utility:" + utility));
+    standalone(css, (cls) => names.add(path + ":" + cls));
+    const pattern = /@utility\s+(bui-[\w-]+)|(--[\w-]+)\s*:/g;
+    for (const [, utility, token] of css.matchAll(pattern))
+      names.add(path + ":" + (token ?? "utility:" + utility));
   }
   return names;
 }

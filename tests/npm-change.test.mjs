@@ -35,8 +35,11 @@ test.each([".bui-switch", "@utility bui-stack", "--color-bui-bg: red;"])(
   },
 );
 
-test("require a major release when a renamed class is still referenced", () => {
-  const contextualRule = ".bui-segments .bui-button { color: blue; }";
+test.each([
+  ".bui-segments .bui-button { color: blue; }",
+  ".bui-segments { gap: 0; .bui-button {} }",
+  ".bui-toolbar :is(.bui-link, .bui-button) {}",
+])("protect a standalone class referenced by %s", (contextualRule) => {
   const old = sample("1.2.3", ".bui-button { color: red; } " + contextualRule);
   const css = ".bui-btn { color: red; } " + contextualRule;
   expect(() => classify(old, sample("1.3.0", css))).toThrow(/major/);
@@ -82,10 +85,12 @@ test("require visible notes in the first changelog section", () => {
 });
 
 test("prepare and recheck a committed release in an isolated history", () => {
-  const cwd = mkdtempSync(join(tmpdir(), "css-release-"));
+  const root = mkdtempSync(join(tmpdir(), "css-release-"));
+  const cwd = join(root, "fixture");
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_")),
   );
+  env.HOME = env.XDG_CONFIG_HOME = root;
   env.GIT_CONFIG_GLOBAL = devNull;
   env.GIT_CONFIG_NOSYSTEM = "1";
   const run = (file, ...args) =>
@@ -130,6 +135,7 @@ test("prepare and recheck a committed release in an isolated history", () => {
     write("src/button.css", "/* " + version + " */");
   }
   try {
+    mkdirSync(cwd);
     git("init");
     for (const dir of ["src", "distribution", "releases"])
       mkdirSync(join(cwd, dir));
@@ -158,6 +164,6 @@ test("prepare and recheck a committed release in an isolated history", () => {
     commit();
     expect(() => cli("check", base)).toThrow(/new release record/);
   } finally {
-    rmSync(cwd, { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   }
 }, 30000);
