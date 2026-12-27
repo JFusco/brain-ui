@@ -43,6 +43,16 @@ test("require a major release when a renamed class is still referenced", () => {
   expect(classify(old, sample("2.0.0", css))).toBe("2.0.0");
 });
 
+test.each([".wrap .bui-sample", ".bui-button.bui-sample"])(
+  "detect contextual names in %s",
+  (selector) => {
+    const old = sample("1.2.3", selector + " {}");
+    expect(() => classify(old, sample("1.2.4", ".bui-button {}"))).toThrow(
+      /major/,
+    );
+  },
+);
+
 test("protect individual CSS exports when a class moves", () => {
   const old = sample("1.2.3", ".bui-action {}");
   old.files["src/patterns.css"] = Buffer.from("");

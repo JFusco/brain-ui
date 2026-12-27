@@ -7,6 +7,9 @@ export function definitions(files) {
   for (const [path, bytes] of Object.entries(files)) {
     if (!path.startsWith("src/")) continue;
     const css = bytes.toString().replace(/\/\*[\s\S]*?\*\//g, "");
+    // Keep contextual-only names too, without letting a descendant rule
+    // mask the removal of a standalone class from a specific export.
+    for (const name of css.match(/\.bui-[\w-]+/g) ?? []) names.add(name);
     const pattern =
       /(?:^|[{},;])\s*(\.bui-[\w-]+)|@utility\s+(bui-[\w-]+)|(--[\w-]+)\s*:/g;
     for (const [, cls, utility, token] of css.matchAll(pattern))

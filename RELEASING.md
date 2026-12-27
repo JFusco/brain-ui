@@ -8,8 +8,9 @@ uses committed files and ignores working tree edits. It prints the temporary
 directory, archive location and a private preview record. Remove that
 directory after inspecting the result. No registry or publish token is needed.
 
-The stage and root both stay private. The preview declares `UNLICENSED`
-pending a rights decision. It includes four CSS sources, a consumer readme,
+The repository and staging manifests both stay private. The local rehearsal
+uses `UNLICENSED` to distinguish it from the MIT release. It includes four
+CSS sources, a consumer readme,
 the changelog and a minimal package manifest with a Tailwind peer. It excludes
 development hooks and runtime code. The command checks the actual archive
 against those inputs, then records its SHA-512 integrity and the four
