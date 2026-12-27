@@ -2,6 +2,8 @@
 date: 2026-12-27
 topics: [shared-styles]
 plans: [2026-12-27-verify-css-release-candidates-9987680667.md]
+issue: 'https://github.com/jfusco/brain-ui/issues/21'
+issues: ['https://github.com/jfusco/brain-ui/issues/21']
 ---
 
 # Verify CSS release candidates
