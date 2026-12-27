@@ -107,3 +107,33 @@ Wrap a select and a decorative SVG sibling in `bui-select-wrap` to use
 the shared chevron. The icon sits midway through the reserved end space
 in either direction. Keep the SVG aria-hidden. In forced colors the
 browser draws its native arrow. Unwrapped selects retain the native arrow.
+
+## Verify a release
+
+Run `node scripts/release.mjs FULL_COMMIT_SHA --manifest` from reviewed main
+to print the deterministic release asset offline. Use `--verify` with an
+authenticated GitHub CLI to inspect tags and releases without writing.
+The read-only workflow cannot see draft releases, so check for pending drafts
+with a maintainer's `gh` login that has push access.
+The asset is named `brain-ui-manifest.json`. It records the repository,
+stable version, full commit and a `sha256` object for the four raw CSS files.
+
+Dispatch **Verify CSS release** from main with the exact reviewed SHA.
+The candidate must pass the full suite. Review the rendered states and
+changelog. Additive and visual changes need a minor version. Removing or
+renaming a public class or token needs a major version.
+
+Leave `BRAIN_UI_DRAFT_SHA` unset. Only after approving the publication
+process, enabling immutable releases and restricting tag creation, an
+authorized maintainer may set it to that exact SHA and dispatch with
+`prepare` checked. Clear the variable after the attempt. The isolated
+writer can prepare one draft. It never publishes. After a timeout, inspect
+saved state and rerun the same verified request. Resolve conflicting or
+abandoned drafts manually. Never replace a published asset or move a tag.
+
+Before manually publishing, the maintainer must confirm there is no other
+pending stable draft or newer version, then compare the draft target and
+downloaded asset to the verified commit and local manifest. Publication is
+the approval signal. Confirm immutability, dereferenced tag and asset bytes
+afterward. To withdraw a release from new adoption, mark it as a prerelease
+and verify the saved state. Existing pins require separate owner recovery.
