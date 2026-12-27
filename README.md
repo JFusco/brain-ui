@@ -113,6 +113,8 @@ browser draws its native arrow. Unwrapped selects retain the native arrow.
 Run `node scripts/release.mjs FULL_COMMIT_SHA --manifest` from reviewed main
 to print the deterministic release asset offline. Use `--verify` with an
 authenticated GitHub CLI to inspect tags and releases without writing.
+The read-only workflow cannot see draft releases, so check for pending drafts
+with a maintainer's `gh` login that has push access.
 The asset is named `brain-ui-manifest.json`. It records the repository,
 stable version, full commit and a `sha256` object for the four raw CSS files.
 

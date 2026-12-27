@@ -84,11 +84,7 @@ export function syncDraft(pin, write, client = remote) {
     assert.equal(env.GITHUB_EVENT_NAME, "workflow_dispatch");
     assert.equal(env.GITHUB_REPOSITORY, repository);
     assert.equal(env.GITHUB_REF, "refs/heads/main");
-    assert.match(
-      pin.commit,
-      /^[0-9a-f]{40}$/,
-      "Expected a full draft commit SHA",
-    );
+    assert.match(pin.commit, /^[0-9a-f]{40}$/, "Invalid draft SHA");
     assert.equal(env.BRAIN_UI_DRAFT_SHA, pin.commit);
     assert.equal(
       env.GITHUB_SHA,
@@ -105,13 +101,12 @@ export function syncDraft(pin, write, client = remote) {
     "/CHANGELOG.md#" +
     pin.version.replaceAll(".", "") +
     ")";
-  const drafts = () => client.inventory();
-  const all = drafts();
+  const all = client.inventory();
   const same = all.filter((r) => r.tag_name === tag);
   assert.ok(same.length <= 1, "Conflicting releases");
   let release = same[0];
   const target = client.tagTarget(tag);
-  function verifyAsset(r) {
+  function verifyAssetMetadata(r) {
     assert.equal(r.assets.length, 1);
     const [a] = r.assets;
     assert.equal(a.name, asset);
@@ -120,14 +115,14 @@ export function syncDraft(pin, write, client = remote) {
       a.digest,
       "sha256:" + createHash("sha256").update(data).digest("hex"),
     );
-    assert.deepEqual(client.bytes(a.id), data);
+    return a.id;
   }
   if (release && !release.draft) {
     assert.ok(
       release.immutable && !release.prerelease && target === pin.commit,
       "Conflicting published release",
     );
-    verifyAsset(release);
+    assert.deepEqual(client.bytes(verifyAssetMetadata(release)), data);
     return "Already published";
   }
   assert.ok(!target, "Tag already exists without a published release");
@@ -168,13 +163,17 @@ export function syncDraft(pin, write, client = remote) {
   const saved = client.read(current.id);
   verifyDraft(saved);
   assert.equal(saved.id, current.id);
-  verifyAsset(saved);
-  const after = drafts();
+  const assetId = verifyAssetMetadata(saved);
+  assert.deepEqual(client.bytes(assetId), data);
+  const after = client.inventory();
   checkInventory(after);
+  const finalMatches = after.filter((r) => r.tag_name === tag);
   assert.deepEqual(
-    after.filter((r) => r.tag_name === tag).map((r) => r.id),
+    finalMatches.map((r) => r.id),
     [saved.id],
   );
+  verifyDraft(finalMatches[0]);
+  assert.equal(verifyAssetMetadata(finalMatches[0]), assetId);
   assert.equal(client.tagTarget(tag), null);
   return "Draft verified for manual review";
 }

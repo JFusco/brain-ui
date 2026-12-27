@@ -104,6 +104,21 @@ test("verification never writes, retries reconcile one draft and one asset", () 
     syncDraft(pin, true, { ...client, bytes: () => Buffer.from("wrong") }),
   ).toThrow();
 });
+test.each([
+  ["a changed target", { target_commitish: "b".repeat(40) }],
+  ["a missing asset", { assets: [] }],
+])("rejects a draft with %s in the final inventory", (_case, change) => {
+  const client = fixture();
+  syncDraft(pin, true, client);
+  const [draft] = client.rows;
+  const inventory = vi
+    .fn()
+    .mockReturnValueOnce([draft])
+    .mockReturnValueOnce([{ ...draft, ...change }]);
+  expect(() => syncDraft(pin, true, { ...client, inventory })).toThrow(
+    AssertionError,
+  );
+});
 test("blocks conflicting targets, orphan tags and out-of-order drafts", () => {
   const client = fixture();
   expect(() =>
