@@ -32,6 +32,10 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24.14.0'
+      - name: Verify committed package changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/npm-change.mjs check "$BASE_SHA"
       - name: Install declared pnpm
         run: corepack enable && corepack install
       - name: Install locked dependencies
