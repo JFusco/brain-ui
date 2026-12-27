@@ -25,15 +25,14 @@ accessibility. Development tools stay outside the CSS exports.
 
 ## Consume
 
-Use an immutable reviewed release commit. Copy all four CSS files under src/
-together into a versioned vendor directory and record the commit and each file's
-SHA-256 in the consumer. Verify those bytes in CI. Vendor updates belong to
-separate consumer PRs. Do not edit the copies or import a sibling checkout.
-The npm manifest uses `private: true` to prevent accidental npm publication.
+Pin an exact version of [@jfusco/brain-ui](https://www.npmjs.com/package/@jfusco/brain-ui)
+and its lockfile integrity. Check the download against the reviewed
+[release record](releases/) from a trusted revision. Adopt each update in
+a separate consumer PR. Keep the repository root private.
 
 ```css
 @import "tailwindcss";
-@import "./vendor/brain-ui/index.css";
+@import "@jfusco/brain-ui";
 ```
 
 For an app with a native reset, import Tailwind's theme and utilities separately
@@ -51,45 +50,10 @@ Applications with existing hooks can apply the `bui-action` utility and
 handling, accessible labels and rendering. Keep native palette extraction,
 permissions, capture, charts, data models and navigation in the host.
 
-## Rehearse npm packaging locally
+## npm releases
 
-Run `pnpm run preview:npm "$(git rev-parse HEAD)"` from a Git checkout
-with npm and tar available. Supply a full reachable source commit. The command
-uses committed files and ignores working tree edits. It prints the temporary
-directory, archive location and a private preview record. Remove that
-directory after inspecting the result. No registry or publish token is needed.
-
-The stage and root both stay private. The preview declares `UNLICENSED`
-pending a rights decision. It includes four CSS sources, a consumer readme,
-the changelog and a minimal package manifest with a Tailwind peer. It excludes
-development hooks and runtime code. The command checks the actual archive
-against those inputs, then records its SHA-512 integrity and the four
-SHA-256 digests in a separate local `preview.json`.
-
-Keep the preview out of releases. Before public distribution, verify scope
-control, publisher identity, version availability, approved license and notices.
-A public candidate needs a new integrity record reviewed against its own bytes.
-Consumers keep their vendored revisions until separate adoption PRs.
-
-## Verify the MIT package candidate
-
-The [0.2.0 record](releases/0.2.0.json) identifies the [MIT CSS](distribution/LICENSE)
-candidate. Run both commands offline from a clean, trusted checkout of the reviewed
-record with full Git history, Node 24.14.0, npm 11.9.0 and tar.
-
-```sh
-pnpm run candidate:npm 0.2.0
-pnpm run candidate:npm 0.2.0 "$ARCHIVE"
-```
-
-The first command rebuilds and checks the candidate. Remove its temporary directory afterward.
-For the second, set `ARCHIVE` to an absolute tarball path outside the repository. It checks
-SHA-512 before comparing all eight files to the recorded Git source. Neither command publishes.
-
-For future versions, commit the reviewed inputs, then use [`buildCandidate(fullCommit)`](scripts/npm-candidate.mjs)
-to generate a record for separate review. Preserve prior records and their Git ancestry.
-Publishing requires explicit approval, publisher authentication and an available version.
-Verify a public download before separate consumer adoption. Hold adoption proposals and merges during withdrawal.
+See [release instructions](RELEASING.md) for private packaging rehearsals,
+independent archive verification and preparing a release PR.
 
 ## Maintenance
 
@@ -148,7 +112,7 @@ the shared chevron. The icon sits midway through the reserved end space
 in either direction. Keep the SVG aria-hidden. In forced colors the
 browser draws its native arrow. Unwrapped selects retain the native arrow.
 
-## Verify a release
+## Verify a separate GitHub release
 
 Run `node scripts/release.mjs FULL_COMMIT_SHA --manifest` from reviewed main
 to print the deterministic release asset offline. Use `--verify` with an

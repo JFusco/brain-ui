@@ -40,3 +40,10 @@ The [candidate record](../../releases/0.2.0.json) binds an eight-file archive to
 a full source commit. The [verification command](../../scripts/npm-candidate.mjs)
 checks the package independently of the registry. Only a verified public download
 can proceed to a separate adoption review. See the [delivery record](../journal/2026-12-27-mit-candidate.md).
+
+## Review package changes before merging
+
+Generate one record from a clean commit and reproduce it against the PR head.
+The release check enforces version floors for named CSS changes. Reviewers
+classify visual and state changes. Keep a merge commit for source ancestry.
+See the [delivery record](../journal/2026-12-27-prepare-npm.md).
