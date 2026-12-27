@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
+  chmodSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -66,7 +67,7 @@ export function verifyArchive(bytes, files) {
   return "sha512-" + createHash("sha512").update(bytes).digest("base64");
 }
 
-export function preview(commit) {
+export function packageInputs(commit) {
   const pin = manifest(commit);
   const read = (path) => execFileSync("git", ["show", commit + ":" + path]);
   const metadata = previewMetadata(JSON.parse(read("package.json")));
@@ -84,12 +85,18 @@ export function preview(commit) {
     assert.equal(createHash("sha256").update(raw).digest("hex"), digest);
     files["src/" + file] = raw;
   }
-  const root = mkdtempSync(join(tmpdir(), "brain-ui-preview-"));
+  return { pin, files, metadata, read };
+}
+
+export function pack({ pin, files }, kind) {
+  const root = mkdtempSync(join(tmpdir(), "brain-ui-pack-"));
   try {
     const cwd = join(root, "package");
     mkdirSync(join(cwd, "src"), { recursive: true });
-    for (const [path, data] of Object.entries(files))
+    for (const [path, data] of Object.entries(files)) {
       writeFileSync(join(cwd, path), data);
+      chmodSync(join(cwd, path), 0o644);
+    }
     execFileSync(
       "npm",
       ["pack", "--ignore-scripts", "--offline", "--pack-destination", root],
@@ -97,14 +104,24 @@ export function preview(commit) {
     );
     const archive = join(root, "jfusco-brain-ui-" + pin.version + ".tgz");
     const integrity = verifyArchive(readFileSync(archive), files);
-    const record = { kind: "private-preview", ...pin, name, integrity };
-    writeFileSync(
-      join(root, "preview.json"),
-      JSON.stringify(record, null, 2) + "\n",
-    );
+    const record = { kind, ...pin, name, integrity };
     return { root, archive, record };
   } catch (error) {
     rmSync(root, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+export function preview(commit) {
+  const result = pack(packageInputs(commit), "private-preview");
+  try {
+    writeFileSync(
+      join(result.root, "preview.json"),
+      JSON.stringify(result.record, null, 2) + "\n",
+    );
+    return result;
+  } catch (error) {
+    rmSync(result.root, { recursive: true, force: true });
     throw error;
   }
 }

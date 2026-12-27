@@ -30,7 +30,8 @@
     "verify:push": "pnpm run verify:ci",
     "storybook": "storybook dev --host 127.0.0.1 --no-open -p 6006",
     "build:storybook": "storybook build -o dist/storybook --quiet",
-    "preview:npm": "node scripts/npm-preview.mjs"
+    "preview:npm": "node scripts/npm-preview.mjs",
+    "candidate:npm": "node scripts/npm-candidate.mjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.3.5"
