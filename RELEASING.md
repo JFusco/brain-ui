@@ -81,7 +81,12 @@ metadata and download integrity. No dependency installation runs in that job.
   Revoke the npm trust configuration for emergency containment.
 - Monitor **Actions → Publish npm**. Manual dispatch on main only verifies
   the current public archive. It cannot publish a version.
-- If a run fails, inspect the public version and the failed check first.
+- npm can accept an upload several minutes before the archive is downloadable.
+  After one publish attempt, the job polls at 15-second intervals for about
+  ten minutes (up to 40 checks). Only reads are retried, even if the upload
+  timed out. A final in-flight check can finish after the polling window.
+- If verification fails, inspect the public version and the failed check first.
+  Use the read-only audit to confirm an upload that appeared late.
   For a transient failure or a paused release, rerun **all jobs** on the
   original push while its release is still current. Identical public bytes
   are verified without writing again. A conflicting digest, deprecation,
