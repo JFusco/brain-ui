@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased · minor
+## 0.4.0
 
 Add native modal, heading and scroll body styles with a themed backdrop,
 entry and exit motion, and immediate reduced-motion dismissal.
