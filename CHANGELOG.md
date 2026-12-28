@@ -3,7 +3,9 @@
 ## Unreleased · minor
 
 Add drawer dimensions, easing, duration tokens and reusable panel, heading,
-scroll region and navigation row styles.
+scroll region and navigation row styles. The panel, heading and rows respect
+native `hidden` without Tailwind Preflight. Disabled rows dim and retain full
+opacity in forced colors.
 
 Add a scoped light palette and native select scheme with
 `data-bui-theme="light"`. Unscoped consumers keep the dark palette.

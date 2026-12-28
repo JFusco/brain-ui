@@ -27,8 +27,9 @@ Use synthetic fixtures. Never enable capture as part of UI work.
 
 Use Node 24.14+ and the pnpm pinned in package.json. Run pnpm install
 --frozen-lockfile, pnpm exec playwright install chromium, pnpm run verify:ci and review the Storybook states and offline build. Keep Husky,
-commitlint, the PR template and all checks enabled. Scope each file to one
-concern. Avoid files longer than 180 lines outside generated or managed code.
+commitlint, the PR template and all checks enabled. Organize files by responsibility.
+Keep related code together. Split a file when it takes on a separate
+responsibility that can change independently.
 
 The Office runs hands-off delivery for the private Brain UI project board.
 New issues enter Backlog.

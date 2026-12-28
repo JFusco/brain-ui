@@ -1,3 +1,4 @@
+import { checkDrawers } from "./drawers.mjs";
 import { checkFields } from "./fields.mjs";
 import { checkSwitches } from "./switches.mjs";
 import { chromium } from "playwright";
@@ -47,6 +48,7 @@ try {
       .locator(selector)
       .first()
       .evaluate((node, k) => getComputedStyle(node)[k], key);
+  await checkDrawers(page, open, style);
   for (const state of [
     "populated",
     "empty",
@@ -66,17 +68,10 @@ try {
     await style("[data-variant=primary]", "backgroundColor"),
     "rgb(16, 107, 85)",
   );
-  for (const theme of ["default", "light"]) {
-    await open("modules-drawer--" + theme, ".bui-drawer");
-    const row = page.locator(".bui-drawer-row").first();
-    await row.focus();
-    assert.equal(await style(".bui-drawer-head", "height"), "58px");
-    assert.equal(await style(".bui-drawer-page", "overflowY"), "auto");
-    assert.equal(
-      await style(".bui-drawer", "backgroundColor"),
-      theme === "default" ? "rgb(15, 33, 49)" : "rgb(255, 255, 255)",
-    );
-  }
+  await page.locator(".light-example").evaluate((el) => {
+    delete el.dataset.buiTheme;
+  });
+  assert.equal(await style(".bui-select", "colorScheme"), "dark");
   await checkSwitches(page, open);
   await checkFields(page, open);
   await open("motion-transitions--button-bar", ".bui-segments");
@@ -142,7 +137,7 @@ try {
   assert.equal(await style(".bui-placeholder", "borderTopWidth"), "1px");
   assert.deepEqual(failures, []);
   console.log(
-    "PASS built Storybook, keyboard, hover, saving, cancel, compact, reduced motion and forced colors",
+    "PASS drawers without Preflight and built Storybook keyboard, hover, saving, cancel, compact, reduced motion and forced colors",
   );
 } finally {
   await browser.close();

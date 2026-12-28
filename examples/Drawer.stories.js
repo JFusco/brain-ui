@@ -4,7 +4,7 @@ function panel(light) {
   const root = block("bui-drawer");
   if (light) root.dataset.buiTheme = "light";
   root.innerHTML =
-    '<div class="bui-drawer-head">Activity</div><div class="bui-drawer-page"><button class="bui-drawer-row">Recent changes<span>3</span></button><button class="bui-drawer-row">Details<span>View</span></button></div>';
+    '<div class="bui-drawer-head">Activity</div><div class="bui-drawer-page"><button class="bui-drawer-row">Recent changes<span>3</span></button><button class="bui-drawer-row" disabled>Details<span>View</span></button></div>';
   return root;
 }
 export const Default = { render: () => panel(false) };
