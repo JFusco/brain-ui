@@ -1,5 +1,16 @@
 # Changes
 
+## 0.4.0
+
+Add native modal, heading and scroll body styles with a themed backdrop,
+entry and exit motion, and immediate reduced-motion dismissal.
+Use `bui-modal`, `bui-modal-head` and `bui-modal-body` with
+`--spacing-bui-modal` for width, `--spacing-bui-modal-inset` for inset,
+`--radius-bui-modal` for radius, `--color-bui-modal-scrim` for the backdrop,
+`--bui-modal-enter` and `--bui-modal-exit` for duration, `--spacing-bui-modal-travel`
+for vertical motion, and `--ease-bui-modal-in` and `--ease-bui-modal-out` for easing.
+Use `bui-modal-close` for a host-supplied close icon with an accessible name.
+
 ## 0.3.0
 
 Add drawer dimensions, easing, duration tokens and reusable panel, heading,

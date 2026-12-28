@@ -76,3 +76,10 @@ Apply `data-bui-theme="light"` to the container for a light surface.
 Keep default controls dark elsewhere. Use [drawer examples](../../examples/Drawer.stories.js)
 for the header, scroll region and button list. Hosts implement the
 interaction and honor reduced motion. See the [change record](../journal/2026-12-27-scoped-theme.md).
+
+## Native modal
+
+Keep the dialog mounted through native dismissal. This lets the browser
+restore focus and finish the exit transition. The [catalog check](../../tests/modals.mjs)
+opens the [example](../../examples/Modal.stories.js) in both themes.
+See the [change record](../journal/2026-12-28-modal.md).
