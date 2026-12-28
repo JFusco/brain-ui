@@ -4,6 +4,13 @@ Shared Tailwind CSS v4 source for Brain and Project Memory. The first release
 covers the dark palette, native input metric tokens and standard and primary actions.
 The library ships no runtime code, data, preflight or network dependencies.
 
+## Light mode
+
+Set `data-bui-theme="light"` on a container around the controls. Use
+`bg-bui-canvas` and `text-bui-ink` there for the surrounding surface.
+Remove the attribute to restore the default dark theme. The host owns
+theme preferences and applies the attribute to any separate portal roots.
+
 ## Preview
 
 Use Node 24.14 or later and the pnpm pinned in package.json.
@@ -141,3 +148,12 @@ downloaded asset to the verified commit and local manifest. Publication is
 the approval signal. Confirm immutability, dereferenced tag and asset bytes
 afterward. To withdraw a release from new adoption, mark it as a prerelease
 and verify the saved state. Existing pins require separate owner recovery.
+
+## Drawer layout
+
+Use `bui-drawer` on a flex panel, `bui-drawer-head` for the fixed heading,
+`bui-drawer-page` for each scrollable region and `bui-drawer-row` on native
+buttons. Keep positioning, responsive overrides, focus, navigation and
+dismissal in the host. Read the `--bui-drawer-enter`, `--bui-drawer-exit`
+and `--bui-drawer-page` durations with `--ease-bui-drawer` or
+`--ease-bui-drawer-close`. Skip motion when reduced motion is requested.

@@ -1,3 +1,4 @@
+import { checkDrawers } from "./drawers.mjs";
 import { checkFields } from "./fields.mjs";
 import { checkSwitches } from "./switches.mjs";
 import { chromium } from "playwright";
@@ -47,6 +48,7 @@ try {
       .locator(selector)
       .first()
       .evaluate((node, k) => getComputedStyle(node)[k], key);
+  await checkDrawers(page, open, style);
   for (const state of [
     "populated",
     "empty",
@@ -56,6 +58,20 @@ try {
     "recovery",
   ])
     assert(entries["pages-lessons--" + state]);
+  await open("styleguide-foundations--light", ".light-example");
+  assert.equal(await style(".bui-select", "colorScheme"), "light");
+  assert.equal(
+    await style(".bui-select", "backgroundColor"),
+    "rgb(255, 255, 255)",
+  );
+  assert.equal(
+    await style("[data-variant=primary]", "backgroundColor"),
+    "rgb(16, 107, 85)",
+  );
+  await page.locator(".light-example").evaluate((el) => {
+    delete el.dataset.buiTheme;
+  });
+  assert.equal(await style(".bui-select", "colorScheme"), "dark");
   await checkSwitches(page, open);
   await checkFields(page, open);
   await open("motion-transitions--button-bar", ".bui-segments");
@@ -121,7 +137,7 @@ try {
   assert.equal(await style(".bui-placeholder", "borderTopWidth"), "1px");
   assert.deepEqual(failures, []);
   console.log(
-    "PASS built Storybook, keyboard, hover, saving, cancel, compact, reduced motion and forced colors",
+    "PASS drawers without Preflight and built Storybook keyboard, hover, saving, cancel, compact, reduced motion and forced colors",
   );
 } finally {
   await browser.close();

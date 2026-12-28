@@ -1,5 +1,15 @@
 # Changes
 
+## 0.3.0
+
+Add drawer dimensions, easing, duration tokens and reusable panel, heading,
+scroll region and navigation row styles. The panel, heading and rows respect
+native `hidden` without Tailwind Preflight. Disabled rows dim and retain full
+opacity in forced colors.
+
+Add a scoped light palette and native select scheme with
+`data-bui-theme="light"`. Unscoped consumers keep the dark palette.
+
 ## 0.2.1
 
 Switches now respect the native `hidden` attribute in hosts that omit Tailwind

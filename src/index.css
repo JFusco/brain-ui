@@ -1,3 +1,24 @@
 @import "./tokens.css";
 @import "./button.css";
 @import "./patterns.css";
+
+@layer components {
+  .bui-drawer:where(:not([hidden])) {
+    @apply flex min-h-0 w-bui-drawer max-w-full flex-col overflow-hidden bg-bui-field text-bui-ink;
+  }
+  .bui-drawer-head:where(:not([hidden])) {
+    @apply relative box-border flex h-bui-drawer-head shrink-0 items-center border-0 border-b border-solid border-bui-muted/20 px-bui-drawer-inset;
+  }
+  .bui-drawer-page {
+    @apply min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-bui-field p-bui-drawer-inset wrap-anywhere;
+  }
+  .bui-drawer-row:where(:not([hidden])) {
+    @apply box-border flex min-h-11 w-full items-center justify-between gap-2 border-0 border-b border-solid border-bui-muted/20 bg-bui-field px-4 py-2.5 text-start font-sans text-bui-label font-medium text-bui-ink enabled:hover:bg-bui-selected;
+    @variant focus-visible {
+      @apply outline-2 -outline-offset-2 outline-bui-action-focus;
+    }
+    @variant disabled {
+      @apply cursor-default opacity-45 forced-colors:opacity-100;
+    }
+  }
+}
