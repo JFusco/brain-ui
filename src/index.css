@@ -22,3 +22,59 @@
     }
   }
 }
+
+@layer components {
+  dialog.bui-modal {
+    @apply fixed inset-0 m-auto box-border flex-col overflow-hidden rounded-bui-modal border border-solid border-bui-muted/25 bg-bui-field p-0 text-bui-ink shadow-2xl;
+    width: min(var(--spacing-bui-modal), 100% - 2rem);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+  }
+  dialog.bui-modal[open]:not([hidden]) {
+    display: flex;
+  }
+  dialog.bui-modal::backdrop {
+    background: var(--color-bui-modal-scrim);
+  }
+  .bui-modal-head:where(:not([hidden])) {
+    @apply flex shrink-0 items-center justify-between gap-3 border-0 border-b border-solid border-bui-muted/25 px-bui-modal-inset py-3 wrap-anywhere;
+  }
+  .bui-modal-close:where(:not([hidden])) {
+    @apply inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-bui-control border-0 bg-transparent p-0 text-bui-ink hover:bg-bui-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bui-action-focus;
+  }
+  .bui-modal-body {
+    @apply min-h-0 overflow-auto overscroll-contain p-bui-modal-inset wrap-anywhere;
+    @variant focus-visible {
+      @apply outline-2 -outline-offset-2 outline-bui-action-focus;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.bui-modal,
+    dialog.bui-modal::backdrop {
+      opacity: 0;
+      transition-property: opacity, transform, overlay, display;
+      transition-duration: var(--bui-modal-exit);
+      transition-timing-function: var(--ease-bui-modal-out);
+      transition-behavior: allow-discrete;
+    }
+    dialog.bui-modal {
+      transform: translateY(var(--spacing-bui-modal-travel));
+    }
+    dialog.bui-modal[open],
+    dialog.bui-modal[open]::backdrop {
+      opacity: 1;
+      transform: none;
+      transition-duration: var(--bui-modal-enter);
+      transition-timing-function: var(--ease-bui-modal-in);
+    }
+    @starting-style {
+      dialog.bui-modal[open],
+      dialog.bui-modal[open]::backdrop {
+        opacity: 0;
+      }
+      dialog.bui-modal[open] {
+        transform: translateY(var(--spacing-bui-modal-travel));
+      }
+    }
+  }
+}

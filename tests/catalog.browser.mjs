@@ -1,3 +1,4 @@
+import { checkModals } from "./modals.mjs";
 import { checkDrawers } from "./drawers.mjs";
 import { checkFields } from "./fields.mjs";
 import { checkSwitches } from "./switches.mjs";
@@ -48,6 +49,7 @@ try {
       .locator(selector)
       .first()
       .evaluate((node, k) => getComputedStyle(node)[k], key);
+  await checkModals(page, open);
   await checkDrawers(page, open, style);
   for (const state of [
     "populated",

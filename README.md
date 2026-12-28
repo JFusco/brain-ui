@@ -157,3 +157,14 @@ buttons. Keep positioning, responsive overrides, focus, navigation and
 dismissal in the host. Read the `--bui-drawer-enter`, `--bui-drawer-exit`
 and `--bui-drawer-page` durations with `--ease-bui-drawer` or
 `--ease-bui-drawer-close`. Skip motion when reduced motion is requested.
+
+## Modal
+
+Keep a native `<dialog class="bui-modal">` mounted with an accessible name.
+Use `bui-modal-head` for the title and close button and `bui-modal-body` for
+scrollable content. Give a `bui-modal-close` icon button an accessible name.
+Use `showModal()` and `close()` to preserve native Escape
+and focus return. Keep the element and its contents mounted through dismissal.
+The panel and backdrop use discrete CSS transitions for entry and exit in
+supporting browsers. Reduced motion skips both transitions. See the
+[interactive example](examples/Modal.stories.js).

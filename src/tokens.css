@@ -98,3 +98,15 @@
   --bui-drawer-exit: 260ms;
   --bui-drawer-page: 280ms;
 }
+
+@theme static {
+  --spacing-bui-modal: 42rem;
+  --spacing-bui-modal-inset: 1.25rem;
+  --radius-bui-modal: 0.875rem;
+  --color-bui-modal-scrim: rgb(4 16 29 / 36%);
+  --spacing-bui-modal-travel: 12px;
+  --ease-bui-modal-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-bui-modal-out: cubic-bezier(0.55, 0, 0.85, 0.35);
+  --bui-modal-enter: 300ms;
+  --bui-modal-exit: 210ms;
+}
