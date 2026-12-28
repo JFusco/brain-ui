@@ -1,6 +1,8 @@
 ---
 topics: [shared-styles]
 plans: [2026-12-27-scoped-light-theme-and-drawer-primitives-bc3752b247.md]
+issue: 'https://github.com/jfusco/brain-ui/issues/50'
+issues: ['https://github.com/jfusco/brain-ui/issues/50']
 ---
 
 # Scope light colors and share panel styles
