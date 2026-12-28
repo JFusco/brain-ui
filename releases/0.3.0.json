@@ -1,0 +1,16 @@
+{
+  "kind": "npm-candidate",
+  "repository": "JFusco/brain-ui",
+  "version": "0.3.0",
+  "commit": "9f34dcb7c68a216c002babdc0241e1a1b9e7c453",
+  "sha256": {
+    "button.css": "8db567bfa96502ba7ee1fb070c3e9105345789d82f349a07a84970142940316d",
+    "index.css": "e63f57d3952f16ff3010369aaed0c10c339e639727ddd699a3224fe142168f1e",
+    "patterns.css": "0580d7a6938321d278dae3b8f0eb0bc303dd3b874d4aececd93bdf7ed5e1dfb6",
+    "tokens.css": "1175904570ae86069a16c2eabf2e8a5714919b5006fa4a3711cf8596d0ba96a7"
+  },
+  "name": "@jfusco/brain-ui",
+  "integrity": "sha512-WrYFh/uzHz0dMsqpwc39lTqK0l2liM8HzwBZVL0VWStvUk228uZgq/2AbtWCg9EkspQgurnikn2U9VJXbgqfWQ==",
+  "registry": "https://registry.npmjs.org/",
+  "license": "MIT"
+}
