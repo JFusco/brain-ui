@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased · minor
+## 0.3.0
 
 Add drawer dimensions, easing, duration tokens and reusable panel, heading,
 scroll region and navigation row styles. The panel, heading and rows respect
