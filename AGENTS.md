@@ -5,6 +5,19 @@ their HTML, application state, actions, permissions, native code and data access
 Keep project names, screenshots, paths and private data out of examples and issues.
 Use synthetic fixtures. Never enable capture as part of UI work.
 
+## Code and folder structure
+
+Keep CSS in `src/`, synthetic examples in `examples/`, checks in `tests/`
+and build or release tooling in `scripts/`. Keep Storybook configuration
+in `.storybook/` and follow the design contract below.
+
+Follow the existing file names and keep component styles with their related
+recipes. Check changed behavior with a matching synthetic example.
+
+### Project workflows
+
+[Verification and delivery](#development-and-delivery) · [Graphify](#graphify) · [Context wiki](#context-wiki)
+
 ## Design contract
 
 - Define semantic values once in src/tokens.css using Tailwind v4 @theme.
