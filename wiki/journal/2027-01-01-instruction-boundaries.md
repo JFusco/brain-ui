@@ -1,6 +1,8 @@
 ---
 topics: [shared-styles]
 plans: [2027-01-01-example-and-release-guidance-64b488e437.md]
+issue: 'https://github.com/jfusco/brain-ui/issues/68'
+issues: ['https://github.com/jfusco/brain-ui/issues/68']
 ---
 
 # Example and release guidance
