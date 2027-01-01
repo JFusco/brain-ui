@@ -83,3 +83,9 @@ Keep the dialog mounted through native dismissal. This lets the browser
 restore focus and finish the exit transition. The [catalog check](../../tests/modals.mjs)
 opens the [example](../../examples/Modal.stories.js) in both themes.
 See the [change record](../journal/2026-12-28-modal.md).
+
+## Example and release guidance
+
+The [examples guide](../../examples/AGENTS.md) covers synthetic interaction states. The [build guide](../../scripts/AGENTS.md) distinguishes a local rehearsal from an approved release. The repository description and README no longer identify a retired consumer. Public metadata comes from the candidate builder and the distribution README.
+
+[Decision and verification](../journal/2027-01-01-instruction-boundaries.md)
