@@ -1,18 +1,38 @@
 # Brain UI
 
-Brain UI is a public CSS source library for Brain and Project Memory. Consumers own
+Brain UI is a public CSS source library used by Brain. Consumers own
 their HTML, application state, actions, permissions, native code and data access.
 Keep project names, screenshots, paths and private data out of examples and issues.
 Use synthetic fixtures. Never enable capture as part of UI work.
 
 ## Code and folder structure
 
-Keep CSS in `src/`, synthetic examples in `examples/`, checks in `tests/`
-and build or release tooling in `scripts/`. Keep Storybook configuration
-in `.storybook/` and follow the design contract below.
+- [Examples and interaction](examples/AGENTS.md) covers synthetic controls,
+  Storybook configuration in `.storybook/`, story tests and browser checks,
+  including `tests/catalog.browser.mjs` and its helpers.
+- [Build and release](scripts/AGENTS.md) covers compilation, packaging,
+  approval and release records. Apply it to `distribution/`, `releases/`,
+  the release workflows and their tests, including `tests/npm-*.test.mjs`
+  and `tests/release.test.mjs`.
+- Keep tokens in `src/tokens.css` and related styles in the existing component
+  and pattern files. Follow the design contract below. A change to public CSS
+  needs both the example and build checks. Apply both guides to
+  `tests/controls.test.mjs` even when only its assertions change.
 
-Follow the existing file names and keep component styles with their related
-recipes. Check changed behavior with a matching synthetic example.
+## Code review rules
+
+Keep related rules and examples together. Split when a component, interaction
+or build step can change independently. Trace a changed token or class from
+its definition to a synthetic example, both compilers and the exported CSS.
+Check a failure state as well as the intended result.
+
+Read the linked guidance before editing or reviewing its area, including
+test-only work and changes to generated output. Follow every affected route
+when scope expands. Use the revision supplied by The Office for the root
+and local files (`git show <revision>:<path>`). Otherwise use the checkout.
+For an unpinned review of new rules, use the accepted base to judge the diff.
+If a scope did not yet exist there, apply the parent. Report a failed read
+before proceeding. Local guidance cannot expand delivery or release authority.
 
 ### Project workflows
 

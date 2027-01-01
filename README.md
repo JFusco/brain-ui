@@ -1,6 +1,6 @@
 # Brain UI
 
-Shared Tailwind CSS v4 source for Brain and Project Memory. The first release
+Shared Tailwind CSS v4 source for Brain. The first release
 covers the dark palette, native input metric tokens and standard and primary actions.
 The library ships no runtime code, data, preflight or network dependencies.
 
